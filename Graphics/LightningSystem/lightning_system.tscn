@@ -1,8 +1,8 @@
-[gd_scene load_steps=4 format=3 uid="uid://ccc88gnpc4gnw"]
+[gd_scene load_steps=6 format=3 uid="uid://ccc88gnpc4gnw"]
 
 [sub_resource type="Gradient" id="Gradient_xxyod"]
 offsets = PackedFloat32Array(0.11827957, 0.32258064, 0.7419355)
-colors = PackedColorArray(0.31764707, 1, 1, 1, 0.27226892, 0.85714287, 0.85714287, 1, 0, 0, 0, 1)
+colors = PackedColorArray(1.0588765e-06, 0.65135235, 0.65258163, 1, 0.13434711, 0.53116506, 0.53137785, 1, 0, 0, 0, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_4bioe"]
 gradient = SubResource("Gradient_xxyod")
@@ -15,6 +15,15 @@ glow_enabled = true
 glow_strength = 1.65
 glow_blend_mode = 0
 
+[sub_resource type="Gradient" id="Gradient_4bioe"]
+offsets = PackedFloat32Array(0.24731183, 1)
+colors = PackedColorArray(0.47709918, 0.47709882, 0.47709906, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_xxyod"]
+gradient = SubResource("Gradient_4bioe")
+fill = 1
+fill_from = Vector2(0.4774436, 0.4943609)
+
 [node name="LightningSystem" type="Node2D"]
 
 [node name="PointLight2D" type="PointLight2D" parent="."]
@@ -26,3 +35,8 @@ color = Color(0.33615378, 0.2836836, 0.2840357, 1)
 
 [node name="WorldEnvironment2" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_xxyod")
+
+[node name="PointLight2D2" type="PointLight2D" parent="."]
+position = Vector2(-6.500019, -1.5000168)
+scale = Vector2(7.859375, 3.9218748)
+texture = SubResource("GradientTexture2D_xxyod")

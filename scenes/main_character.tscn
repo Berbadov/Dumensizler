@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3 uid="uid://cjk2dhbjen5nj"]
+[gd_scene load_steps=41 format=3 uid="uid://cjk2dhbjen5nj"]
 
 [ext_resource type="Script" uid="uid://cx7ma1664tig2" path="res://scripts/character/mainCharacter.gd" id="1_e6tc2"]
 [ext_resource type="Texture2D" uid="uid://dvt0h155ykodo" path="res://Striker/spr_StrikerIdle_strip.png" id="2_k0aba"]
@@ -225,6 +225,24 @@ animations = [{
 radius = 6.0
 height = 24.0
 
+[sub_resource type="Gradient" id="Gradient_4bioe"]
+offsets = PackedFloat32Array(0.24731183, 1)
+colors = PackedColorArray(0.47709918, 0.47709882, 0.47709906, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_fsers"]
+gradient = SubResource("Gradient_4bioe")
+fill = 1
+fill_from = Vector2(0.4774436, 0.4943609)
+
+[sub_resource type="Gradient" id="Gradient_xxyod"]
+offsets = PackedFloat32Array(0.11827957, 0.32258064, 0.7419355)
+colors = PackedColorArray(0.31764707, 1, 1, 1, 0.27226892, 0.85714287, 0.85714287, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_q6spo"]
+gradient = SubResource("Gradient_xxyod")
+fill = 1
+fill_from = Vector2(0.5263158, 0.5056391)
+
 [node name="Main_Character" type="Node2D"]
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="."]
@@ -262,3 +280,13 @@ script = ExtResource("6_fsers")
 [node name="HealthIcon" type="Sprite2D" parent="CharacterBody2D/Camera2D/IGUI"]
 position = Vector2(33, 199.99998)
 scale = Vector2(0.4, 0.4)
+
+[node name="PointLight2D2" type="PointLight2D" parent="CharacterBody2D/Camera2D"]
+position = Vector2(-6.500019, -1.5000168)
+scale = Vector2(7.859375, 3.9218748)
+texture = SubResource("GradientTexture2D_fsers")
+
+[node name="PointLight2D" type="PointLight2D" parent="CharacterBody2D"]
+scale = Vector2(1.8600119, 1.8975922)
+energy = 1.1
+texture = SubResource("GradientTexture2D_q6spo")
