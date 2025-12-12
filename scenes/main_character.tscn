@@ -289,5 +289,5 @@ texture = SubResource("GradientTexture2D_fsers")
 
 [node name="PointLight2D" type="PointLight2D" parent="CharacterBody2D"]
 scale = Vector2(1.8600119, 1.8975922)
-energy = 1.1
+energy = 0.75
 texture = SubResource("GradientTexture2D_q6spo")
