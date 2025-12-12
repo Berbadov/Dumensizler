@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://bwrbeymxq7emm"]
 
 [ext_resource type="Texture2D" uid="uid://bw3oiefxlrrq5" path="res://Foozle_2DT0001_Science_Fiction_Labs_Tileset/Tileset/level_tileset.png" id="1_6iamk"]
-[ext_resource type="PackedScene" uid="uid://cjk2dhbjen5nj" path="res://scenes/main_character.tscn" id="2_nsrm0"]
+[ext_resource type="PackedScene" uid="uid://cjk2dhbjen5nj" path="res://Scenes/main_character.tscn" id="2_nsrm0"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_x42e6"]
 texture = ExtResource("1_6iamk")
