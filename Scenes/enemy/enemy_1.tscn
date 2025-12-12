@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3 uid="uid://cgwkgn0c3wa88"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_4imcg"]
+
+[node name="CharacterBody2D" type="CharacterBody2D"]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_4imcg")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]

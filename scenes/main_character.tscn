@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://dvt0h155ykodo" path="res://Striker/spr_StrikerIdle_strip.png" id="2_k0aba"]
 [ext_resource type="Texture2D" uid="uid://bcu32hepl7ti8" path="res://Striker/spr_StrikerJump_strip.png" id="3_ogw1n"]
 [ext_resource type="Texture2D" uid="uid://ceq7jjf3hegsx" path="res://Striker/spr_StrikerRun_strip.png" id="4_0d0nc"]
-[ext_resource type="Script" path="res://scripts/character/camera_2d.gd" id="5_k0aba"]
+[ext_resource type="Script" uid="uid://3op7eor8kkv2" path="res://scripts/character/camera_2d.gd" id="5_k0aba"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_d3a2h"]
 atlas = ExtResource("2_k0aba")
@@ -228,6 +228,7 @@ height = 24.0
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="."]
 script = ExtResource("1_e6tc2")
+friction = 2800.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D"]
 sprite_frames = SubResource("SpriteFrames_3q715")
@@ -239,5 +240,5 @@ position = Vector2(3, 6)
 shape = SubResource("CapsuleShape2D_uh1y6")
 
 [node name="Camera2D" type="Camera2D" parent="CharacterBody2D"]
-zoom = Vector2(4.015, 4.015)
+zoom = Vector2(2.665, 2.665)
 script = ExtResource("5_k0aba")
