@@ -1,0 +1,96 @@
+[gd_scene load_steps=3 format=3 uid="uid://74rwxbxgtmhl"]
+
+[ext_resource type="Script" uid="uid://b4qgrjyv5radv" path="res://scripts/MenuScripts/MainMenu_script.gd" id="1_853f1"]
+[ext_resource type="Script" uid="uid://ceavlrls8jegy" path="res://scripts/MenuScripts/MainMenuSettings_Script.gd" id="2_8saeu"]
+
+[node name="Menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_853f1")
+
+[node name="MainButtons" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -486.0
+offset_top = -227.0
+offset_right = -416.0
+offset_bottom = -126.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PlayButton" type="Button" parent="MainButtons"]
+layout_mode = 2
+text = "Play"
+
+[node name="OptionsButton" type="Button" parent="MainButtons"]
+layout_mode = 2
+text = "Settings"
+
+[node name="QuitButton" type="Button" parent="MainButtons"]
+layout_mode = 2
+text = "Quit"
+
+[node name="SettingsMenu" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_8saeu")
+
+[node name="FullscreenButton" type="OptionButton" parent="SettingsMenu"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -110.0
+offset_top = -68.0
+offset_right = 110.5
+offset_bottom = -37.5
+grow_horizontal = 2
+grow_vertical = 2
+selected = 2
+item_count = 3
+popup/item_0/text = "Fullscreen"
+popup/item_0/id = 0
+popup/item_1/text = "Borderless Fulscreen"
+popup/item_1/id = 1
+popup/item_2/text = "Windowed"
+popup/item_2/id = 2
+
+[node name="SettingsCloseButton" type="Button" parent="SettingsMenu"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -49.0
+offset_top = 122.0
+offset_right = 49.5
+offset_bottom = 165.5
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+text = "Close"
+
+[connection signal="pressed" from="MainButtons/PlayButton" to="." method="_on_play_button_pressed"]
+[connection signal="pressed" from="MainButtons/OptionsButton" to="." method="_on_options_button_pressed"]
+[connection signal="pressed" from="MainButtons/QuitButton" to="." method="_on_quit_button_pressed"]
+[connection signal="item_selected" from="SettingsMenu/FullscreenButton" to="SettingsMenu" method="_on_fullscreen_button_item_selected"]
+[connection signal="pressed" from="SettingsMenu/FullscreenButton" to="." method="_on_fullscreen_pressed"]
+[connection signal="pressed" from="SettingsMenu/SettingsCloseButton" to="." method="_on_settings_close_button_pressed"]
