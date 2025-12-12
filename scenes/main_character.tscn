@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://bcu32hepl7ti8" path="res://Striker/spr_StrikerJump_strip.png" id="3_ogw1n"]
 [ext_resource type="Texture2D" uid="uid://ceq7jjf3hegsx" path="res://Striker/spr_StrikerRun_strip.png" id="4_0d0nc"]
 [ext_resource type="Script" uid="uid://3op7eor8kkv2" path="res://scripts/character/camera_2d.gd" id="5_k0aba"]
-[ext_resource type="Script" uid="uid://beqnwakb8xdvl" path="res://Scripts/character/UI_script.gd" id="6_fsers"]
+[ext_resource type="Script" uid="uid://di8agnne8idi5" path="res://Scripts/character/UI_script.gd" id="6_fsers"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_d3a2h"]
 atlas = ExtResource("2_k0aba")
@@ -225,21 +225,21 @@ animations = [{
 radius = 6.0
 height = 24.0
 
-[sub_resource type="Gradient" id="Gradient_4bioe"]
+[sub_resource type="Gradient" id="Gradient_q6spo"]
 offsets = PackedFloat32Array(0.24731183, 1)
 colors = PackedColorArray(0.47709918, 0.47709882, 0.47709906, 1, 0, 0, 0, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_fsers"]
-gradient = SubResource("Gradient_4bioe")
+gradient = SubResource("Gradient_q6spo")
 fill = 1
 fill_from = Vector2(0.4774436, 0.4943609)
 
-[sub_resource type="Gradient" id="Gradient_xxyod"]
+[sub_resource type="Gradient" id="Gradient_fsers"]
 offsets = PackedFloat32Array(0.11827957, 0.32258064, 0.7419355)
 colors = PackedColorArray(0.31764707, 1, 1, 1, 0.27226892, 0.85714287, 0.85714287, 1, 0, 0, 0, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_q6spo"]
-gradient = SubResource("Gradient_xxyod")
+gradient = SubResource("Gradient_fsers")
 fill = 1
 fill_from = Vector2(0.5263158, 0.5056391)
 
@@ -263,6 +263,7 @@ zoom = Vector2(2.665, 2.665)
 script = ExtResource("5_k0aba")
 
 [node name="IGUI" type="Control" parent="CharacterBody2D/Camera2D"]
+process_mode = 3
 layout_mode = 3
 anchors_preset = 8
 anchor_left = 0.5

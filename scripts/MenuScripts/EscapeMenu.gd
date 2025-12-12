@@ -17,4 +17,10 @@ func _on_music_slider_value_changed(value: float) -> void:
 
 
 func _on_settings_close_button_pressed() -> void:
-	get_tree().quit()
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://Scenes/MainMenu.tscn")
+
+
+func _on_settings_close_button_2_pressed() -> void:
+	get_tree().paused = false
+	get_parent().queue_free()
