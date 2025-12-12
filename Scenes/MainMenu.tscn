@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://74rwxbxgtmhl"]
+[gd_scene load_steps=5 format=3 uid="uid://74rwxbxgtmhl"]
 
 [ext_resource type="Script" uid="uid://b4qgrjyv5radv" path="res://scripts/MenuScripts/MainMenu_script.gd" id="1_853f1"]
 [ext_resource type="Script" uid="uid://ceavlrls8jegy" path="res://scripts/MenuScripts/MainMenuSettings_Script.gd" id="2_8saeu"]
+[ext_resource type="AudioStream" uid="uid://m7ose7shsawt" path="res://Audio/Music_Files/MainMenuMusic.mp3" id="3_8saeu"]
+[ext_resource type="AudioStream" uid="uid://bkl5tln3ewd13" path="res://Audio/SFX_Files/synth.wav" id="4_ghw46"]
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -46,6 +48,8 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
+offset_top = 72.0
+offset_bottom = 72.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2_8saeu")
@@ -88,9 +92,40 @@ grow_vertical = 2
 size_flags_horizontal = 4
 text = "Close"
 
+[node name="SFXSlider" type="HSlider" parent="SettingsMenu"]
+layout_mode = 0
+offset_left = -109.0
+offset_top = -146.0
+offset_right = 166.0
+offset_bottom = -130.0
+max_value = 1.5
+step = 0.001
+value = 1.0
+
+[node name="MusicSlider" type="HSlider" parent="SettingsMenu"]
+layout_mode = 0
+offset_left = -109.0
+offset_top = -176.0
+offset_right = 166.0
+offset_bottom = -160.0
+max_value = 1.5
+step = 0.001
+value = 1.0
+
+[node name="MainMenuMusic" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_8saeu")
+bus = &"Music"
+parameters/looping = false
+
+[node name="ButtonClickSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_ghw46")
+bus = &"SFX"
+
 [connection signal="pressed" from="MainButtons/PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="pressed" from="MainButtons/OptionsButton" to="." method="_on_options_button_pressed"]
 [connection signal="pressed" from="MainButtons/QuitButton" to="." method="_on_quit_button_pressed"]
 [connection signal="item_selected" from="SettingsMenu/FullscreenButton" to="SettingsMenu" method="_on_fullscreen_button_item_selected"]
 [connection signal="pressed" from="SettingsMenu/FullscreenButton" to="." method="_on_fullscreen_pressed"]
 [connection signal="pressed" from="SettingsMenu/SettingsCloseButton" to="." method="_on_settings_close_button_pressed"]
+[connection signal="value_changed" from="SettingsMenu/SFXSlider" to="SettingsMenu" method="_on_sfx_slider_value_changed"]
+[connection signal="value_changed" from="SettingsMenu/MusicSlider" to="SettingsMenu" method="_on_music_slider_value_changed"]

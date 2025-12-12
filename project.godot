@@ -15,6 +15,17 @@ run/main_scene="uid://bwrbeymxq7emm"
 config/features=PackedStringArray("4.5", "Forward Plus")
 config/icon="res://Graphics/Sprites/icon.svg"
 
+[audio]
+
+buses/default_bus_layout="res://Audio/BusLayout/default_bus_layout.tres"
+
+[display]
+
+window/subwindows/embed_subwindows=false
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/per_pixel_transparency/allowed=true
+
 [input]
 
 left={
