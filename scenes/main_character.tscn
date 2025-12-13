@@ -494,11 +494,10 @@ script = ExtResource("1_e6tc2")
 evolution_level = 2
 friction = 2800.0
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D"]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" groups=["upgrade"]]
 sprite_frames = SubResource("SpriteFrames_3q715")
-animation = &"attack_1"
+animation = &"walk_2"
 autoplay = "idle_1"
-frame_progress = 0.40462178
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]
 shape = SubResource("CapsuleShape2D_uh1y6")

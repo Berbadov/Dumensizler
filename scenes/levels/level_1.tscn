@@ -1,10 +1,9 @@
 [gd_scene load_steps=37 format=4 uid="uid://bwrbeymxq7emm"]
 
-[ext_resource type="Script" uid="uid://lhr5vkul2xlm" path="res://Scripts/Level1Script.gd" id="1_041ro"]
+[ext_resource type="Script" uid="uid://lhr5vkul2xlm" path="res://scripts/Level1Script.gd" id="1_041ro"]
 [ext_resource type="PackedScene" uid="uid://cjk2dhbjen5nj" path="res://Scenes/main_character.tscn" id="2_nsrm0"]
 [ext_resource type="Texture2D" uid="uid://dwp2ffmsyeccu" path="res://Assets/Tiles/Bahce-Tiles-Sheet-Sheet.png" id="2_yffda"]
 [ext_resource type="Texture2D" uid="uid://6733rx177mng" path="res://Assets/Tiles/cit-Sheet.png" id="3_0lml3"]
-[ext_resource type="PackedScene" uid="uid://cgwkgn0c3wa88" path="res://Scenes/enemy/enemy_1.tscn" id="4_cru1l"]
 [ext_resource type="PackedScene" uid="uid://w1k2jkcbywt2" path="res://Scenes/one_way_platform.tscn" id="6_qyddi"]
 [ext_resource type="Texture2D" uid="uid://c3j0etfuiic6s" path="res://Assets/Tiles/dis-kale-duvari-2.png" id="6_tlryv"]
 [ext_resource type="Texture2D" uid="uid://db4neamn0ict0" path="res://Assets/Tiles/dis-kale-duvari-tileset.png" id="7_dsuda"]
@@ -12,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://cgov55tn61pdb" path="res://Scenes/moving_platfrom.tscn" id="9_dsuda"]
 [ext_resource type="PackedScene" uid="uid://bpfbb4d54j8ms" path="res://Scenes/enemy/basic_enemy/basic_enemy.tscn" id="10_s5b24"]
 [ext_resource type="Script" uid="uid://jhotcsmdtyoa" path="res://scripts/FallBorderScript.gd" id="11_sskdo"]
+[ext_resource type="PackedScene" uid="uid://h31rx1eqxujt" path="res://Scenes/enemy/boss1/rascal.tscn" id="13_ee4lj"]
 [ext_resource type="PackedScene" path="res://Scenes/Items/skill_pick_up.tscn" id="13_n8oda"]
 
 [sub_resource type="Environment" id="Environment_yffda"]
@@ -21,7 +21,7 @@ glow_intensity = 0.83
 glow_strength = 1.65
 glow_blend_mode = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sskdo"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bk5qg"]
 texture = ExtResource("2_yffda")
 1:0/0 = 0
 1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
@@ -66,7 +66,7 @@ texture = ExtResource("2_yffda")
 1:4/0 = 0
 1:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4.0784845, -6.044019, 3.6853771, -6.338849, 3.3905478, 8, -4.0784845, 8)
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_041ro"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iu068"]
 texture = ExtResource("3_0lml3")
 2:0/0 = 0
 3:0/0 = 0
@@ -85,7 +85,7 @@ texture = ExtResource("3_0lml3")
 2:3/0 = 0
 3:3/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_n8oda"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lpshy"]
 texture = ExtResource("6_tlryv")
 2:0/0 = 0
 2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(8, 8, -8, 8, -8, -8, 8, -8)
@@ -246,7 +246,7 @@ texture = ExtResource("6_tlryv")
 3:15/0 = 0
 3:15/0/physics_layer_0/polygon_0/points = PackedVector2Array(2.9974413, -8, 3.3905478, 3.685378, -8, 3.587101, -8, -8)
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ee4lj"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_onyy7"]
 texture = ExtResource("7_dsuda")
 1:0/0 = 0
 1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4.9629755, 8, 8, 8, 8, -8, -5.0612516, -8)
@@ -255,7 +255,7 @@ texture = ExtResource("7_dsuda")
 1:1/0 = 0
 1:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(4.9629755, 8, -8, 8, -8, -8, 5.0612516, -8)
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bk5qg"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_flpb6"]
 texture = ExtResource("8_s5b24")
 0:0/0 = 0
 1:0/0 = 0
@@ -317,13 +317,13 @@ texture = ExtResource("8_s5b24")
 
 [sub_resource type="TileSet" id="TileSet_iu068"]
 physics_layer_0/collision_layer = 1
-sources/0 = SubResource("TileSetAtlasSource_sskdo")
-sources/1 = SubResource("TileSetAtlasSource_041ro")
-sources/2 = SubResource("TileSetAtlasSource_n8oda")
-sources/3 = SubResource("TileSetAtlasSource_ee4lj")
-sources/4 = SubResource("TileSetAtlasSource_bk5qg")
+sources/0 = SubResource("TileSetAtlasSource_bk5qg")
+sources/1 = SubResource("TileSetAtlasSource_iu068")
+sources/2 = SubResource("TileSetAtlasSource_lpshy")
+sources/3 = SubResource("TileSetAtlasSource_onyy7")
+sources/4 = SubResource("TileSetAtlasSource_flpb6")
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_onyy7"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_n3ge2"]
 texture = ExtResource("2_yffda")
 1:0/0 = 0
 2:0/0 = 0
@@ -347,7 +347,7 @@ texture = ExtResource("2_yffda")
 0:4/0 = 0
 1:4/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_flpb6"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_v6uk5"]
 texture = ExtResource("3_0lml3")
 2:0/0 = 0
 3:0/0 = 0
@@ -366,7 +366,7 @@ texture = ExtResource("3_0lml3")
 2:3/0 = 0
 3:3/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_n3ge2"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wxxdo"]
 texture = ExtResource("6_tlryv")
 2:0/0 = 0
 3:0/0 = 0
@@ -449,13 +449,13 @@ texture = ExtResource("6_tlryv")
 2:15/0 = 0
 3:15/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_v6uk5"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_dsxye"]
 texture = ExtResource("7_dsuda")
 1:0/0 = 0
 0:1/0 = 0
 1:1/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wxxdo"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4h34a"]
 texture = ExtResource("8_s5b24")
 0:0/0 = 0
 1:0/0 = 0
@@ -516,13 +516,13 @@ texture = ExtResource("8_s5b24")
 3:10/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_dsxye"]
-sources/0 = SubResource("TileSetAtlasSource_onyy7")
-sources/1 = SubResource("TileSetAtlasSource_flpb6")
-sources/2 = SubResource("TileSetAtlasSource_n3ge2")
-sources/3 = SubResource("TileSetAtlasSource_v6uk5")
-sources/4 = SubResource("TileSetAtlasSource_wxxdo")
+sources/0 = SubResource("TileSetAtlasSource_n3ge2")
+sources/1 = SubResource("TileSetAtlasSource_v6uk5")
+sources/2 = SubResource("TileSetAtlasSource_wxxdo")
+sources/3 = SubResource("TileSetAtlasSource_dsxye")
+sources/4 = SubResource("TileSetAtlasSource_4h34a")
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tlryv"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_nekgx"]
 texture = ExtResource("2_yffda")
 1:0/0 = 0
 2:0/0 = 0
@@ -546,7 +546,7 @@ texture = ExtResource("2_yffda")
 0:4/0 = 0
 1:4/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_dsuda"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_e3i2i"]
 texture = ExtResource("3_0lml3")
 2:0/0 = 0
 3:0/0 = 0
@@ -565,7 +565,7 @@ texture = ExtResource("3_0lml3")
 2:3/0 = 0
 3:3/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_s5b24"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_nfxff"]
 texture = ExtResource("6_tlryv")
 2:0/0 = 0
 3:0/0 = 0
@@ -648,13 +648,13 @@ texture = ExtResource("6_tlryv")
 2:15/0 = 0
 3:15/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iu068"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_60gpg"]
 texture = ExtResource("7_dsuda")
 1:0/0 = 0
 0:1/0 = 0
 1:1/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lpshy"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0fw05"]
 texture = ExtResource("8_s5b24")
 0:0/0 = 0
 1:0/0 = 0
@@ -716,11 +716,11 @@ texture = ExtResource("8_s5b24")
 
 [sub_resource type="TileSet" id="TileSet_onyy7"]
 physics_layer_0/collision_layer = 1
-sources/0 = SubResource("TileSetAtlasSource_tlryv")
-sources/1 = SubResource("TileSetAtlasSource_dsuda")
-sources/2 = SubResource("TileSetAtlasSource_s5b24")
-sources/3 = SubResource("TileSetAtlasSource_iu068")
-sources/4 = SubResource("TileSetAtlasSource_lpshy")
+sources/0 = SubResource("TileSetAtlasSource_nekgx")
+sources/1 = SubResource("TileSetAtlasSource_e3i2i")
+sources/2 = SubResource("TileSetAtlasSource_nfxff")
+sources/3 = SubResource("TileSetAtlasSource_60gpg")
+sources/4 = SubResource("TileSetAtlasSource_0fw05")
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_041ro"]
 
@@ -728,7 +728,7 @@ sources/4 = SubResource("TileSetAtlasSource_lpshy")
 size = Vector2(20, 227)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_n8oda"]
-size = Vector2(268, 70)
+size = Vector2(268, 343)
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_n8oda"]
 
@@ -736,9 +736,10 @@ size = Vector2(268, 70)
 script = ExtResource("1_041ro")
 
 [node name="Main_Character" parent="." instance=ExtResource("2_nsrm0")]
-position = Vector2(-1776, -136)
+position = Vector2(2895, -261)
 
 [node name="CanvasModulate2" type="CanvasModulate" parent="."]
+visible = false
 color = Color(0, 0, 0, 1)
 
 [node name="WorldEnvironment2" type="WorldEnvironment" parent="."]
@@ -812,7 +813,7 @@ shape = SubResource("RectangleShape2D_041ro")
 position = Vector2(2776, -272)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BossWall"]
-position = Vector2(-69, -16)
+position = Vector2(-378, -18)
 rotation = 1.5707964
 shape = SubResource("RectangleShape2D_n8oda")
 disabled = true
@@ -827,8 +828,16 @@ position = Vector2(3433, -223)
 rotation = 4.712389
 shape = SubResource("WorldBoundaryShape2D_n8oda")
 
-[node name="CharacterBody2D" parent="." instance=ExtResource("4_cru1l")]
-position = Vector2(3314, -191)
+[node name="Rascal" parent="." instance=ExtResource("13_ee4lj")]
+position = Vector2(3344, -173)
+
+[node name="Label" type="Label" parent="."]
+offset_left = 5128.0
+offset_top = -154.0
+offset_right = 5278.0
+offset_bottom = -105.0
+text = "i want to kill myself
+-hakan"
 
 [connection signal="area_entered" from="FallBorder" to="FallBorder" method="_on_area_entered"]
 [connection signal="body_entered" from="FallBorder" to="FallBorder" method="_on_body_entered"]

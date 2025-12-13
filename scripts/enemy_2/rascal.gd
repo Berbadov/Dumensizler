@@ -1,9 +1,15 @@
 extends CharacterBody2D
 
+# --- SOUND ASSETS ---
+const CHARGE_SOUND = preload("uid://c8ohxpue8jvpl")
+const HURT_SOUND = preload("uid://c836d7a1cg42b")
+const PARRY_SOUND = preload("uid://c8cae6vvkmmfe")
+const SWING_SOUND = preload("uid://c7yngme854kjb")
+
 ## Patrolling boss with shield and charge attacks - GODOT 4.5 COMPATIBLE
 
 @export_group("Stats")
-@export var max_health := 150.0
+@export var max_health := 120.0
 @export var patrol_speed := 60.0
 @export var chase_speed := 90.0
 @export var charge_speed := 250.0
@@ -46,7 +52,7 @@ extends CharacterBody2D
 @export var animated_sprite: AnimatedSprite2D
 @export var detection_area: Area2D
 @export var wall_raycast: RayCast2D
-@export var attack_hitbox: Area2D  # IMPORTANT: This must be an Area2D child node
+@export var attack_hitbox: Area2D
 @export var warning_label: Label
 @export var charge_line: Line2D
 @export_group("Drops")
@@ -65,7 +71,7 @@ var spawn_position: Vector2
 
 # Sprite & Hitbox offset fix
 var default_sprite_offset_x: float = 0.0
-var default_hitbox_position_x: float = 40.0 # Default forward offset
+var default_hitbox_position_x: float = 40.0
 
 # Patrol state
 var patrol_target: Vector2
@@ -93,9 +99,19 @@ var is_blocking := false
 var is_enraged := false
 var last_attack_direction := Vector2.ZERO
 
+# --- AUDIO SYSTEM ---
+var sfx_player: AudioStreamPlayer2D
+
 func _ready() -> void:
 	health = max_health
 	spawn_position = global_position
+
+	# --- FIXED AUDIO SETUP ---
+	sfx_player = AudioStreamPlayer2D.new()
+	sfx_player.bus = "Master"
+	# VITAL: This allows up to 4 sounds to play at once so they don't cut each other off
+	sfx_player.max_polyphony = 4 
+	add_child(sfx_player)
 
 	var players = get_tree().get_nodes_in_group("player")
 	if players.size() > 0:
@@ -113,34 +129,26 @@ func _ready() -> void:
 	if animated_sprite:
 		default_sprite_offset_x = animated_sprite.position.x
 	
-	# --- Setup Hitbox Logic (Robust Fix) ---
+	# --- Setup Hitbox Logic ---
 	if attack_hitbox:
-		# Capture original position (assuming it's placed in front of boss in editor)
 		default_hitbox_position_x = attack_hitbox.position.x
-		if default_hitbox_position_x == 0: default_hitbox_position_x = 40.0 # Fallback
+		if default_hitbox_position_x == 0: default_hitbox_position_x = 40.0
 		
-		# Ensure Hitbox scans for player - match player's collision layer if available
 		if player:
-			# Use player's collision layer so the area correctly detects the player
 			attack_hitbox.collision_mask = player.collision_layer
 		else:
-			# Fallback: detect layer 1 by default (most players use layer 1)
 			attack_hitbox.collision_mask = 1
-		print("Debug: Attack hitbox collision_mask set to:", attack_hitbox.collision_mask)
-		# Allow other objects to detect this area as well
+			
 		attack_hitbox.monitorable = true
 		attack_hitbox.monitoring = true
 		
-		# FAILSAFE: If you forgot to add a CollisionShape2D to the AttackHitbox, add one now.
 		if attack_hitbox.get_child_count() == 0:
 			var shape = CollisionShape2D.new()
 			var rect = RectangleShape2D.new()
-			rect.size = Vector2(80, 80) # Default hit area size
+			rect.size = Vector2(80, 80)
 			shape.shape = rect
 			attack_hitbox.add_child(shape)
-			print("Debug: Auto-generated CollisionShape for AttackHitbox")
 
-		# Connect a signal to the hitbox so we reliably detect overlap entries
 		if not attack_hitbox.body_entered.is_connected(_on_attack_hitbox_body_entered):
 			attack_hitbox.body_entered.connect(_on_attack_hitbox_body_entered)
 	
@@ -150,8 +158,6 @@ func _ready() -> void:
 		warning_label.text = "!"
 		warning_label.add_theme_font_size_override("font_size", 48)
 		warning_label.add_theme_color_override("font_color", Color(1, 0, 0))
-		warning_label.add_theme_color_override("font_outline_color", Color(1, 1, 0))
-		warning_label.add_theme_constant_override("outline_size", 4)
 		warning_label.position = Vector2(-12, -80)
 		warning_label.visible = false
 		add_child(warning_label)
@@ -177,38 +183,39 @@ func _ready() -> void:
 	if animated_sprite and animated_sprite.sprite_frames:
 		_play_animation("walk")
 
-	# --- Default Ball Scene Fallback ---
 	if not ball_scene:
 		var path = "res://Scenes/Items/Ball.tscn"
 		if ResourceLoader.exists(path):
 			ball_scene = load(path)
 
+# --- HELPER: SOUND PLAYER ---
+func _play_sfx(stream: AudioStream, sound_name: String = "SFX") -> void:
+	if sfx_player and stream:
+		print("Debug: Playing Sound -> ", sound_name) # Debug print to console
+		sfx_player.stream = stream
+		sfx_player.play()
+	else:
+		print("Debug: Failed to play sound -> ", sound_name)
+
 func _physics_process(delta: float) -> void:
 	if health <= 0: return
 
-	# Gravity
 	if not is_on_floor(): velocity.y += gravity * delta
 	else: velocity.y = 0
 
-	# Rage Mode Check
 	if not is_enraged and health <= max_health * rage_health_threshold:
 		_activate_rage_mode()
 
-	# Timers
 	if charge_cooldown_timer > 0: charge_cooldown_timer -= delta
 	if shield_defense_cooldown_timer > 0: shield_defense_cooldown_timer -= delta
 	if attack_timer > 0: attack_timer -= delta
 
 	_update_detection(delta)
-	
-	# Visual Debug: Draw the hitbox every frame so you can see it
 	queue_redraw()
 
-	# Direction Logic (Only change facing when not attacking)
 	if velocity.x != 0 and not is_attacking:
 		_set_facing(velocity.x < 0)
 
-	# State Machine
 	if is_attacking:
 		_process_attack_phases(delta)
 	elif player_detected and player:
@@ -218,63 +225,45 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	
-	# === ROBUST CHARGE HIT DETECTION ===
-	# We check every physics frame if the player is inside the Hitbox
 	if is_attacking and attack_phase == "charging" and can_hit_with_attack:
 		_check_hitbox_collision()
 
-# === CRITICAL FIX: Sync Sprite and Hitbox Direction ===
 func _set_facing(facing_left: bool) -> void:
 	if animated_sprite:
 		animated_sprite.flip_h = facing_left
-		# Fix Sprite Teleport (Offset)
 		if facing_left:
 			animated_sprite.position.x = -default_sprite_offset_x
 		else:
 			animated_sprite.position.x = default_sprite_offset_x
 
-	# Fix Hitbox Direction (So attacks don't land behind the boss)
 	if attack_hitbox:
 		if facing_left:
-			# If default was positive (right), negative is left
 			attack_hitbox.position.x = -abs(default_hitbox_position_x)
 		else:
 			attack_hitbox.position.x = abs(default_hitbox_position_x)
 
-# === COLLISION CHECKER ===
 func _check_hitbox_collision() -> void:
 	if not attack_hitbox: return
 	if not can_hit_with_attack: return
 	
-	# Get all bodies inside the hitbox area right now
 	var bodies = attack_hitbox.get_overlapping_bodies()
-	if Engine.is_editor_hint() == false:
-		print("Debug: _check_hitbox_collision found", bodies.size(), "bodies")
 	for body in bodies:
 		if body.is_in_group("player") or body == player:
-			# Hit detected!
 			if attack_phase == "charging":
 				_hit_player_with_charge()
 			elif attack_phase == "shield_active" or attack_phase == "shield_defense":
 				_perform_shield_hit()
 			break
 
-
 func _on_attack_hitbox_body_entered(body: Node2D) -> void:
-	# Robust body entered handler for the attack hitbox
-	if body == self:
-		return
-	if not is_attacking or not can_hit_with_attack:
-		return
+	if body == self: return
+	if not is_attacking or not can_hit_with_attack: return
 	if body.is_in_group("player") or body == player:
 		if attack_phase == "charging":
-			print("Debug: charge hit via body_entered")
 			_hit_player_with_charge()
 		elif attack_phase == "shield_active" or attack_phase == "shield_defense":
-			print("Debug: shield hit via body_entered")
 			_perform_shield_hit()
 
-# === DETECTION ===
 func _on_detection_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		player_in_range = true
@@ -294,7 +283,6 @@ func _update_detection(delta: float) -> void:
 	else:
 		detection_lost_timer = 0.0
 
-# === PATROL ===
 func _process_patrol(_delta: float) -> void:
 	var direction = global_position.direction_to(patrol_target)
 	var distance = global_position.distance_to(patrol_target)
@@ -309,7 +297,6 @@ func _process_patrol(_delta: float) -> void:
 	velocity.x = direction.x * current_patrol_speed
 	_play_animation("walk")
 
-# === COMBAT ===
 func _activate_rage_mode() -> void:
 	is_enraged = true
 	if animated_sprite:
@@ -327,14 +314,12 @@ func _process_combat(delta: float) -> void:
 	var current_chase_speed = chase_speed * (rage_speed_multiplier if is_enraged else 1.0)
 	var effective_charge_cooldown = charge_cooldown_timer * (rage_attack_speed_multiplier if is_enraged else 1.0)
 
-	# Decide Attack
 	if distance <= shield_defense_range and shield_defense_cooldown_timer <= 0:
 		if randf() < 0.5:
 			_start_shield_defense()
 			return
 	
-	# Attack Trigger Range (Distance check is fine for triggering, bad for hitting)
-	if distance <= 100.0: # Hardcoded close range for shield trigger
+	if distance <= 100.0:
 		_start_shield_attack()
 	elif distance >= charge_attack_range_min and distance <= charge_attack_range_max and effective_charge_cooldown <= 0:
 		_start_charge_attack(direction)
@@ -342,7 +327,6 @@ func _process_combat(delta: float) -> void:
 		velocity.x = direction.x * current_chase_speed
 		_play_animation("walk")
 
-# === ATTACK PHASE SYSTEM ===
 func _process_attack_phases(delta: float) -> void:
 	match attack_phase:
 		"shield_defense":
@@ -374,7 +358,6 @@ func _process_attack_phases(delta: float) -> void:
 			velocity.x = lerp(velocity.x, 0.0, delta * 6.0)
 			if attack_timer <= 0: _end_attack()
 
-# --- Shield Logic ---
 func _start_shield_attack() -> void:
 	is_attacking = true
 	attack_phase = "shield_windup"
@@ -390,7 +373,9 @@ func _advance_to_shield_active() -> void:
 	attack_timer = shield_attack_time
 	can_hit_with_attack = true
 	
-	# Check collision immediately when the active phase starts
+	# [SOUND FIX] 
+	_play_sfx(SWING_SOUND, "SWING")
+	
 	_check_hitbox_collision()
 
 func _advance_to_shield_recovery() -> void:
@@ -431,6 +416,10 @@ func _trigger_counter_attack() -> void:
 	attack_phase = "shield_active"
 	attack_timer = shield_attack_time * 0.5
 	can_hit_with_attack = true
+	
+	# [SOUND FIX]
+	_play_sfx(SWING_SOUND, "SWING (Counter)")
+	
 	_hide_charge_warning()
 	if warning_label: warning_label.text = "!"
 	if animated_sprite:
@@ -438,20 +427,15 @@ func _trigger_counter_attack() -> void:
 		var tween = create_tween()
 		tween.tween_property(animated_sprite, "modulate", rage_visual_tint if is_enraged else Color.WHITE, 0.3)
 	
-	# Counter logic uses same hitbox check
 	_check_hitbox_collision()
 	
 	await get_tree().create_timer(shield_attack_time * 0.5).timeout
 	if is_attacking and attack_phase == "shield_active":
 		_end_attack()
 
-# --- Detection Logic (Replaced Distance Check with Hitbox Check) ---
 func _perform_shield_hit() -> void:
-	# This function acts as the "Damage Dealer"
 	if not player or not can_hit_with_attack: return
 
-	# We rely on _check_hitbox_collision calling this, 
-	# OR we call this and verify overlap again to be safe.
 	if attack_hitbox.overlaps_body(player):
 		var damage = shield_attack_damage * (1.3 if is_enraged else 1.0)
 		if player.has_method("take_damage"): player.take_damage(damage)
@@ -460,11 +444,8 @@ func _perform_shield_hit() -> void:
 			var knockback_force = 150 if not is_enraged else 200
 			player.apply_knockback(knockback_dir * knockback_force)
 		
-		print("Debug: _perform_shield_hit: applying", damage, "damage to player")
-		# Prevent multi-hits
 		can_hit_with_attack = false
 
-# --- Charge Logic ---
 func _start_charge_attack(direction: Vector2) -> void:
 	is_attacking = true
 	attack_phase = "charge_windup"
@@ -498,6 +479,10 @@ func _hide_charge_warning() -> void:
 func _advance_to_charging() -> void:
 	attack_phase = "charging"
 	can_hit_with_attack = true
+	
+	# [SOUND FIX]
+	_play_sfx(CHARGE_SOUND, "CHARGE")
+	
 	_hide_charge_warning()
 	if animated_sprite and animated_sprite.sprite_frames:
 		if animated_sprite.sprite_frames.has_animation("charge_attack"):
@@ -516,8 +501,6 @@ func _process_charge_movement(_delta: float) -> void:
 		if wall_raycast.is_colliding():
 			_hit_wall()
 			return
-	
-	# Note: Hit detection is now handled in _physics_process calling _check_hitbox_collision()
 
 func _hit_player_with_charge() -> void:
 	if not can_hit_with_attack or not player: return
@@ -526,7 +509,6 @@ func _hit_player_with_charge() -> void:
 	velocity = Vector2.ZERO
 
 	var damage = charge_attack_damage * (1.3 if is_enraged else 1.0)
-	print("Debug: _hit_player_with_charge: applying", damage, "damage to player")
 	if player.has_method("take_damage"): player.take_damage(damage)
 	if player.has_method("apply_knockback"):
 		var knockback_force = 400 if not is_enraged else 500
@@ -557,12 +539,13 @@ func _end_attack() -> void:
 		animated_sprite.rotation_degrees = 0
 		if not animated_sprite.is_playing(): animated_sprite.play("walk")
 
-# === DAMAGE & DEATH ===
 func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 	if health <= 0: return
-	if attack_phase == "charging": return # Immune while charging
+	if attack_phase == "charging": return 
 	
 	if is_blocking and attack_phase == "shield_defense":
+		# [SOUND FIX]
+		_play_sfx(PARRY_SOUND, "PARRY")
 		_trigger_counter_attack()
 		return
 	
@@ -574,6 +557,10 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 	if attack_phase == "charge_stun": damage_multiplier = 1.5
 	
 	health -= amount * damage_multiplier
+	
+	# [SOUND FIX]
+	_play_sfx(HURT_SOUND, "HURT")
+	
 	if knockback != Vector2.ZERO and attack_phase != "charging": position += knockback * 0.05
 
 	if animated_sprite:
@@ -586,7 +573,6 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 	if health <= 0: _die()
 
 func _die() -> void:
-	# Play death animation if available, otherwise fall back to walk fade
 	if animated_sprite and animated_sprite.sprite_frames and animated_sprite.sprite_frames.has_animation("die"):
 		_play_animation("die")
 		await animated_sprite.animation_finished
@@ -605,19 +591,13 @@ func _die() -> void:
 		queue_free()
 
 func _spawn_ball() -> void:
-	if not ball_scene:
-		print("Debug: No ball_scene assigned; not spawning ball")
-		return
+	if not ball_scene: return
 	var ball_instance = ball_scene.instantiate()
-	if not ball_instance:
-		print("Debug: ball_scene.instantiate() failed")
-		return
-	# Add to the same parent so scene coords are compatible
+	if not ball_instance: return
 	var parent_node = get_parent() if get_parent() else get_tree().get_current_scene()
 	parent_node.add_child(ball_instance)
 	if ball_instance is Node2D:
 		ball_instance.global_position = global_position
-	print("Debug: Spawned Ball at:", global_position)
 
 func _play_animation(anim_name: String) -> void:
 	if not animated_sprite or not animated_sprite.sprite_frames: return
@@ -625,19 +605,12 @@ func _play_animation(anim_name: String) -> void:
 		if animated_sprite.animation != anim_name or not animated_sprite.is_playing():
 			animated_sprite.play(anim_name)
 
-# === DEBUG VISUALIZER ===
 func _draw() -> void:
 	if attack_hitbox:
-		# Draw the detection box so you can see if it's hitting
 		var color = Color(1, 0, 0, 0.3) if can_hit_with_attack else Color(0, 0, 1, 0.1)
-		# Use position relative to parent
 		var pos = attack_hitbox.position
-		
-		# Find the shape size to draw accurately
 		var size = Vector2(80, 80)
 		for child in attack_hitbox.get_children():
 			if child is CollisionShape2D and child.shape is RectangleShape2D:
 				size = child.shape.size
-				
-		# Draw rect centered on the hitbox node
 		draw_rect(Rect2(pos - size/2, size), color)
