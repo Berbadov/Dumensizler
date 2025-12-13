@@ -325,13 +325,16 @@ size = Vector2(61, 25.25)
 
 [node name="Basic_Enemy" type="CharacterBody2D"]
 script = ExtResource("1_yf7jl")
+attack_duration = 1.0
+attack_windup = 0.7
+detection_range = 75.13
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 position = Vector2(3, -17)
 sprite_frames = SubResource("SpriteFrames_ix1x3")
 animation = &"walk"
 autoplay = "idle"
-frame_progress = 0.4124311
+frame_progress = 0.049668223
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -6)

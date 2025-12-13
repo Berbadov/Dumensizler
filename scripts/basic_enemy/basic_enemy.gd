@@ -20,8 +20,8 @@ const INVINCIBILITY_DURATION = 0.5
 @export var attack_damage = 15.0
 @export var attack_range = 40.0
 @export var attack_cooldown = 2.0
-@export var attack_duration = 1.2  # Full duration for slow attack animation
-@export var attack_windup = 0.5  # Delay before hitbox activates
+@export var attack_duration = 1.2
+@export var attack_windup = 0.5
 @export var detection_range = 300.0
 
 # --- Nodes ---
@@ -39,24 +39,33 @@ var attack_timer = 0.0
 var attack_windup_timer = 0.0
 var hitbox_active = false
 var is_dying = false
+var has_dealt_damage = false  # NEW: Track if damage was dealt this attack
 
 # --- Patrol Variables ---
-var patrol_direction = 1  # 1 = right, -1 = left
+var patrol_direction = 1
 var patrol_start_position = Vector2.ZERO
+
+# --- Stuck Detection (NEW) ---
+var last_position = Vector2.ZERO
+var stuck_timer = 0.0
+var stuck_check_interval = 1.0
+const STUCK_THRESHOLD = 5.0  # If moved less than 5 pixels in 1 second
 
 func _ready() -> void:
 	add_to_group("enemy")
 	current_health = max_health
 	patrol_start_position = global_position
+	last_position = global_position
 	
-	# Setup floor detection raycast - check further ahead
+	# Setup floor detection raycast
 	if not floor_raycast:
 		floor_raycast = RayCast2D.new()
 		add_child(floor_raycast)
 		floor_raycast.enabled = true
 		floor_raycast.exclude_parent = true
-	floor_raycast.position = Vector2(25, 10)  # Start from body center
-	floor_raycast.target_position = Vector2(0, 40)  # Check down further
+		floor_raycast.collision_mask = 1  # Only detect layer 1 (world)
+	floor_raycast.position = Vector2(0, 10)
+	floor_raycast.target_position = Vector2(35, 35)  # Diagonal check ahead
 	
 	# Setup wall detection raycast
 	if not wall_raycast:
@@ -64,8 +73,9 @@ func _ready() -> void:
 		add_child(wall_raycast)
 		wall_raycast.enabled = true
 		wall_raycast.exclude_parent = true
-	wall_raycast.position = Vector2(0, -5)
-	wall_raycast.target_position = Vector2(30, 0)
+		wall_raycast.collision_mask = 1
+	wall_raycast.position = Vector2(0, 0)
+	wall_raycast.target_position = Vector2(35, 0)
 	
 	# Setup attack area
 	if attack_area:
@@ -97,19 +107,28 @@ func _physics_process(delta):
 	if not is_on_floor():
 		velocity.y += gravity * delta
 		velocity.y = min(velocity.y, terminal_velocity)
+	else:
+		velocity.y = 0  # Reset Y velocity on floor
 	
 	# Check for player in range
 	_check_for_player()
 	
 	# AI Behavior
 	if is_attacking:
-		velocity.x = 0  # Stop moving while attacking
+		velocity.x = 0
 	elif target_player and not is_dead:
 		_move_toward_player()
 	else:
 		_patrol()
+		_check_if_stuck(delta)  # NEW: Stuck detection
 	
 	move_and_slide()
+	
+	# Handle wall collision (NEW)
+	if is_on_wall() and not is_attacking:
+		patrol_direction *= -1
+		animated_sprite.flip_h = patrol_direction < 0
+	
 	_update_animation()
 
 # --- Timer Management ---
@@ -122,19 +141,33 @@ func _handle_timers(delta):
 	if is_attacking:
 		attack_timer -= delta
 		
-		# Handle attack windup - activate hitbox after delay
 		if attack_windup_timer > 0:
 			attack_windup_timer -= delta
 			if attack_windup_timer <= 0 and not hitbox_active:
 				_activate_hitbox()
 		
-		# End attack when duration completes
 		if attack_timer <= 0:
 			_end_attack()
 
+# --- Stuck Detection (NEW) ---
+func _check_if_stuck(delta):
+	stuck_timer += delta
+	
+	if stuck_timer >= stuck_check_interval:
+		var distance_moved = global_position.distance_to(last_position)
+		
+		if distance_moved < STUCK_THRESHOLD:
+			# We're stuck! Force turn around
+			patrol_direction *= -1
+			animated_sprite.flip_h = patrol_direction < 0
+			# Small push away from potential obstaclea
+			velocity.x = patrol_direction * walk_speed * 1.5
+		
+		last_position = global_position
+		stuck_timer = 0.0
+
 # --- Player Detection ---
 func _check_for_player():
-	# Find player in the scene
 	var players = get_tree().get_nodes_in_group("player")
 	if players.size() > 0:
 		var player = players[0]
@@ -142,39 +175,35 @@ func _check_for_player():
 		
 		if distance <= detection_range:
 			target_player = player
-		elif distance > detection_range * 1.5:  # Lost player
+		elif distance > detection_range * 1.5:
 			target_player = null
 
-# --- Patrol Behavior ---
+# --- Patrol Behavior (IMPROVED) ---
 func _patrol():
 	if not is_on_floor():
 		velocity.x = 0
 		return
 	
-	# Update raycast positions based on direction
+	# Update raycast directions
 	if floor_raycast:
-		floor_raycast.position.x = 25 * patrol_direction
-		floor_raycast.target_position = Vector2(0, 40)
+		floor_raycast.target_position = Vector2(35 * patrol_direction, 35)
 		floor_raycast.force_raycast_update()
 	
 	if wall_raycast:
-		wall_raycast.target_position.x = 30 * patrol_direction
+		wall_raycast.target_position = Vector2(35 * patrol_direction, 0)
 		wall_raycast.force_raycast_update()
 	
-	# Check for ledge or wall
 	var should_turn = false
 	
-	# No floor ahead = ledge detected
+	# Check for ledge
 	if floor_raycast and not floor_raycast.is_colliding():
 		should_turn = true
-		print("Enemy: Ledge detected, turning around")
 	
-	# Wall detected
+	# Check for wall
 	if wall_raycast and wall_raycast.is_colliding():
 		should_turn = true
-		print("Enemy: Wall detected, turning around")
 	
-	# Check patrol distance limit
+	# Check patrol distance
 	var distance_from_start = abs(global_position.x - patrol_start_position.x)
 	if distance_from_start > patrol_distance:
 		should_turn = true
@@ -183,7 +212,6 @@ func _patrol():
 		patrol_direction *= -1
 		animated_sprite.flip_h = patrol_direction < 0
 	
-	# Move in patrol direction
 	velocity.x = patrol_direction * walk_speed
 
 # --- AI Movement ---
@@ -193,67 +221,91 @@ func _move_toward_player():
 		return
 	
 	var distance_to_player = global_position.distance_to(target_player.global_position)
+	var x_diff = target_player.global_position.x - global_position.x # Calculate raw X difference
 	
-	# Attack if in range
+	# 1. Attack Check
 	if distance_to_player <= attack_range and can_attack and is_on_floor():
 		_start_attack()
 		return
+
+	# 2. THE FIX: Deadzone (Stop jittering)
+	# If the enemy is horizontally aligned with the player (within 10 pixels), 
+	# stop moving. This prevents the rapid flipping.
+	if abs(x_diff) < 10.0:
+		velocity.x = 0
+		# Optional: You can keep looking at the player, or just do nothing.
+		# This 'return' stops the code from flipping the sprite below.
+		return 
 	
-	# Check for ledges when chasing player
-	var direction = sign(target_player.global_position.x - global_position.x)
+	# 3. Calculate Direction safely
+	var direction = sign(x_diff)
 	
-	# Update and check floor raycast before moving
+	# Check for ledges (Safety check)
 	if floor_raycast and is_on_floor():
-		floor_raycast.position.x = 25 * direction
+		floor_raycast.target_position = Vector2(35 * direction, 35)
 		floor_raycast.force_raycast_update()
 		
-		# Stop if there's a ledge ahead
 		if not floor_raycast.is_colliding():
 			velocity.x = 0
 			return
 	
-	# Walk toward player
+	# Apply movement
 	velocity.x = direction * walk_speed
-	
-	# Flip sprite to face player
 	animated_sprite.flip_h = direction < 0
 
-# --- Combat System ---
+# --- Combat System (IMPROVED) ---
 func _start_attack():
 	is_attacking = true
 	can_attack = false
 	attack_timer = attack_duration
 	attack_windup_timer = attack_windup
 	attack_cooldown_timer = attack_cooldown
-	velocity.x = 0  # Stop completely
+	velocity.x = 0
 	hitbox_active = false
+	has_dealt_damage = false  # NEW: Reset damage flag
 	
-	# Position attack area but DON'T activate yet
 	if attack_area:
 		attack_area.position.x = 30 if not animated_sprite.flip_h else -30
-		attack_area.monitoring = false  # Keep it OFF during windup
+		attack_area.monitoring = false
 
 func _activate_hitbox():
-	# This is called after the windup delay
-	if attack_area and is_attacking:
+	if attack_area and is_attacking and not has_dealt_damage:  # NEW: Check damage flag
 		attack_area.monitoring = true
 		hitbox_active = true
-		print("Enemy: Hitbox activated!")
 
 func _end_attack():
 	is_attacking = false
 	hitbox_active = false
+	has_dealt_damage = false  # NEW: Reset flag
+	
 	if attack_area:
-		attack_area.monitoring = false
+		attack_area.monitoring = false  # CRITICAL: Disable monitoring
 		attack_area.position.x = 0
+		
+		# NEW: Force clear any overlapping bodies
+		await get_tree().process_frame
 
 func _on_attack_area_body_entered(body: Node2D) -> void:
+	# NEW: Multiple safety checks
+	if not is_attacking or not hitbox_active or has_dealt_damage:
+		return
+	
 	if body == self:
 		return
 	
 	if body.has_method("take_damage"):
+		has_dealt_damage = true  # NEW: Mark damage as dealt
 		var knockback_dir = global_position.direction_to(body.global_position)
 		body.take_damage(attack_damage, knockback_dir * 300.0)
+		
+		# NEW: Immediately deactivate hitbox after first hit
+		_deactivate_hitbox()
+
+func _deactivate_hitbox():
+	# NEW: Helper function to safely deactivate hitbox
+	hitbox_active = false
+	if attack_area:
+		attack_area.monitoring = false
 
 # --- Health & Damage ---
 func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
@@ -270,7 +322,6 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 		die()
 	else:
 		invincibility_timer = INVINCIBILITY_DURATION
-		# Flash red when hit
 		var tween = create_tween()
 		tween.tween_property(animated_sprite, "modulate", Color.RED, 0.1)
 		tween.tween_property(animated_sprite, "modulate", Color.WHITE, 0.1)
@@ -285,25 +336,19 @@ func die() -> void:
 	velocity = Vector2.ZERO
 	target_player = null
 	
-	# Disable collision immediately
 	set_collision_layer_value(1, false)
 	set_collision_mask_value(1, false)
 	
-	# Stop any attack
 	if attack_area:
 		attack_area.monitoring = false
 	
-	# Play death animation
 	if animated_sprite and animated_sprite.sprite_frames.has_animation("die"):
-		# Make sure animation doesn't loop
 		animated_sprite.sprite_frames.set_animation_loop("die", false)
 		animated_sprite.play("die")
 		
-		# Connect to animation finished if not already
 		if not animated_sprite.animation_finished.is_connected(_on_death_animation_finished):
 			animated_sprite.animation_finished.connect(_on_death_animation_finished)
 	else:
-		# No animation, remove immediately
 		_remove_enemy()
 
 func _on_death_animation_finished():
@@ -319,20 +364,17 @@ func _update_animation():
 	if is_dead or is_dying:
 		return
 	
-	# Attack animation has priority and shouldn't be interrupted
 	if is_attacking:
 		if animated_sprite.sprite_frames.has_animation("attack"):
 			if animated_sprite.animation != "attack":
 				animated_sprite.play("attack")
 		return
 	
-	# Walking animation
 	if abs(velocity.x) > 10:
 		if animated_sprite.sprite_frames.has_animation("walk"):
 			if animated_sprite.animation != "walk":
 				animated_sprite.play("walk")
 	else:
-		# Idle animation
 		if animated_sprite.sprite_frames.has_animation("idle"):
 			if animated_sprite.animation != "idle":
 				animated_sprite.play("idle")

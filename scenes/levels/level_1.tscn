@@ -778,7 +778,7 @@ path_points = [Vector2(0, 0), Vector2(100, 0), Vector2(100, -150), Vector2(0, -1
 position = Vector2(262, -48)
 
 [node name="Basic_Enemy2" parent="." instance=ExtResource("10_s5b24")]
-position = Vector2(529, -129)
+position = Vector2(485, -121)
 
 [node name="Basic_Enemy3" parent="." instance=ExtResource("10_s5b24")]
 position = Vector2(992, -192)

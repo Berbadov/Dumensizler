@@ -303,14 +303,14 @@ friction = 2800.0
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D"]
 sprite_frames = SubResource("SpriteFrames_3q715")
 animation = &"attack"
-frame_progress = 0.22781116
+frame_progress = 0.99638635
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]
 position = Vector2(3, 6)
 shape = SubResource("CapsuleShape2D_uh1y6")
 
 [node name="Camera2D" type="Camera2D" parent="CharacterBody2D"]
-zoom = Vector2(2.665, 2.665)
+zoom = Vector2(1.415, 1.415)
 script = ExtResource("5_k0aba")
 
 [node name="IGUI" type="Control" parent="CharacterBody2D/Camera2D"]
