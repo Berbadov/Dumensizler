@@ -1,5 +1,9 @@
 extends CharacterBody2D
 
+const GOT_HURT = preload("uid://di8riydw8m1p")
+const SKELETON_STEP = preload("uid://bg0y8iqjw8wei")
+const SWING = preload("uid://d0bvvmvg38huh")
+
 # --- Health Settings ---
 @export_group("Health")
 @export var max_health = 30.0
@@ -41,11 +45,16 @@ var hitbox_active = false
 var is_dying = false
 var has_dealt_damage = false  # NEW: Track if damage was dealt this attack
 
+# --- Footstep Variables ---
+var step_timer = 1
+const STEP_INTERVAL = 2 # Changed to 0.6 for fewer steps (slower pace)
+const STEP_HEARING_DISTANCE = 500.0 # Only play sound if player is within 500 pixels
+
 # --- Patrol Variables ---
 var patrol_direction = 1
 var patrol_start_position = Vector2.ZERO
 
-# --- Stuck Detection (NEW) ---
+# --- Stuck Detection ---
 var last_position = Vector2.ZERO
 var stuck_timer = 0.0
 var stuck_check_interval = 1.0
@@ -96,6 +105,20 @@ func _physics_process(delta):
 	# Handle timers
 	_handle_timers(delta)
 	
+	# --- FOOTSTEP LOGIC (UPDATED VOLUME) ---
+	if is_on_floor() and abs(velocity.x) > 10 and not is_attacking:
+		step_timer -= delta
+		if step_timer <= 0:
+			var players = get_tree().get_nodes_in_group("player")
+			if players.size() > 0:
+				var dist = global_position.distance_to(players[0].global_position)
+				if dist < STEP_HEARING_DISTANCE:
+					play_sound(SKELETON_STEP, -20.0)
+			
+			step_timer = STEP_INTERVAL
+	else:
+		step_timer = 0.0
+		
 	# Invincibility flash effect
 	if invincibility_timer > 0:
 		invincibility_timer -= delta
@@ -120,11 +143,11 @@ func _physics_process(delta):
 		_move_toward_player()
 	else:
 		_patrol()
-		_check_if_stuck(delta)  # NEW: Stuck detection
+		_check_if_stuck(delta) 
 	
 	move_and_slide()
 	
-	# Handle wall collision (NEW)
+	# Handle wall collision
 	if is_on_wall() and not is_attacking:
 		patrol_direction *= -1
 		animated_sprite.flip_h = patrol_direction < 0
@@ -149,7 +172,7 @@ func _handle_timers(delta):
 		if attack_timer <= 0:
 			_end_attack()
 
-# --- Stuck Detection (NEW) ---
+# --- Stuck Detection ---
 func _check_if_stuck(delta):
 	stuck_timer += delta
 	
@@ -178,7 +201,7 @@ func _check_for_player():
 		elif distance > detection_range * 1.5:
 			target_player = null
 
-# --- Patrol Behavior (IMPROVED) ---
+# --- Patrol Behavior ---
 func _patrol():
 	if not is_on_floor():
 		velocity.x = 0
@@ -221,26 +244,22 @@ func _move_toward_player():
 		return
 	
 	var distance_to_player = global_position.distance_to(target_player.global_position)
-	var x_diff = target_player.global_position.x - global_position.x # Calculate raw X difference
+	var x_diff = target_player.global_position.x - global_position.x 
 	
 	# 1. Attack Check
 	if distance_to_player <= attack_range and can_attack and is_on_floor():
 		_start_attack()
 		return
 
-	# 2. THE FIX: Deadzone (Stop jittering)
-	# If the enemy is horizontally aligned with the player (within 10 pixels), 
-	# stop moving. This prevents the rapid flipping.
+	# 2. Deadzone
 	if abs(x_diff) < 10.0:
 		velocity.x = 0
-		# Optional: You can keep looking at the player, or just do nothing.
-		# This 'return' stops the code from flipping the sprite below.
 		return 
 	
-	# 3. Calculate Direction safely
+	# 3. Calculate Direction
 	var direction = sign(x_diff)
 	
-	# Check for ledges (Safety check)
+	# Check for ledges
 	if floor_raycast and is_on_floor():
 		floor_raycast.target_position = Vector2(35 * direction, 35)
 		floor_raycast.force_raycast_update()
@@ -253,7 +272,7 @@ func _move_toward_player():
 	velocity.x = direction * walk_speed
 	animated_sprite.flip_h = direction < 0
 
-# --- Combat System (IMPROVED) ---
+# --- Combat System ---
 func _start_attack():
 	is_attacking = true
 	can_attack = false
@@ -272,6 +291,9 @@ func _activate_hitbox():
 	if attack_area and is_attacking and not has_dealt_damage:  # NEW: Check damage flag
 		attack_area.monitoring = true
 		hitbox_active = true
+		
+		# --- SWING SOUND (LOWER VOLUME) ---
+		play_sound(SWING, -15.0)
 
 func _end_attack():
 	is_attacking = false
@@ -302,7 +324,6 @@ func _on_attack_area_body_entered(body: Node2D) -> void:
 		_deactivate_hitbox()
 
 func _deactivate_hitbox():
-	# NEW: Helper function to safely deactivate hitbox
 	hitbox_active = false
 	if attack_area:
 		attack_area.monitoring = false
@@ -313,6 +334,10 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 		return
 	
 	current_health -= amount
+	
+	# --- HURT SOUND (LOWER VOLUME) ---
+	play_sound(GOT_HURT, -10.0)
+	
 	print("Enemy Hit! Health: ", current_health)
 	
 	if knockback != Vector2.ZERO:
@@ -378,3 +403,16 @@ func _update_animation():
 		if animated_sprite.sprite_frames.has_animation("idle"):
 			if animated_sprite.animation != "idle":
 				animated_sprite.play("idle")
+
+# --- SOUND HELPER FUNCTION ---
+func play_sound(stream: AudioStream, volume_db: float = 0.0) -> void:
+	if stream == null: return
+	
+	var sfx_player = AudioStreamPlayer.new()
+	sfx_player.stream = stream
+	sfx_player.volume_db = volume_db
+	add_child(sfx_player)
+	sfx_player.play()
+	
+	await sfx_player.finished
+	sfx_player.queue_free()
