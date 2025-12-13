@@ -1,8 +1,9 @@
-[gd_scene load_steps=8 format=4 uid="uid://bwrbeymxq7emm"]
+[gd_scene load_steps=9 format=4 uid="uid://bwrbeymxq7emm"]
 
 [ext_resource type="Texture2D" uid="uid://bw3oiefxlrrq5" path="res://Foozle_2DT0001_Science_Fiction_Labs_Tileset/Tileset/level_tileset.png" id="1_6iamk"]
 [ext_resource type="PackedScene" uid="uid://cjk2dhbjen5nj" path="res://Scenes/main_character.tscn" id="2_nsrm0"]
 [ext_resource type="Texture2D" uid="uid://dwp2ffmsyeccu" path="res://Assets/Tiles/Bahce-Tiles-Sheet-Sheet.png" id="2_yffda"]
+[ext_resource type="PackedScene" uid="uid://cgwkgn0c3wa88" path="res://Scenes/enemy/enemy_1.tscn" id="4_cru1l"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_x42e6"]
 texture = ExtResource("1_6iamk")
@@ -425,7 +426,12 @@ tile_set = SubResource("TileSet_6761a")
 position = Vector2(26, -56)
 
 [node name="CanvasModulate2" type="CanvasModulate" parent="."]
+visible = false
 color = Color(0, 0, 0, 1)
 
 [node name="WorldEnvironment2" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_yffda")
+
+[node name="CharacterBody2D" parent="." instance=ExtResource("4_cru1l")]
+position = Vector2(206, -59)
+trace_color = Color(0.16470589, 1, 1, 0.5019608)

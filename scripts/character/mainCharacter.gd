@@ -2,8 +2,8 @@ extends CharacterBody2D
 
 # Movement properties - Sharper, more responsive like Hollow Knight
 @export var speed = 220.0
-@export var acceleration = 2000.0  # Increased for snappier movement
-@export var friction = 800.0  # Increased for faster stopping
+@export var acceleration = 2000.0  
+@export var friction = 800.0  
 @export var jump_force = -400.0
 @export var gravity = 1600.0
 
@@ -13,8 +13,10 @@ extends CharacterBody2D
 @export var dash_cooldown = 0.6  # Shorter cooldown for more fluid gameplay
 
 # Attack properties
+@export var attack_damage = 10.0
 @export var attack_duration = 0.2  # Shorter, snappier attacks
 @export var attack_cooldown = 0.3  # Can attack more frequently
+@export var attack_knockback = 200.0  # Knockback force applied to enemies
 
 # Jump properties
 @export var max_jumps = 2
@@ -41,6 +43,9 @@ var attack_cooldown_timer = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
+	# Disable attack hitbox by default
+	if attack_area:
+		attack_area.monitoring = false
 
 func _physics_process(delta):
 	# Update attack timers
@@ -196,8 +201,23 @@ func _update_animation(input_vector):
 # Connect this signal in the editor!
 # Select your AttackArea2D node -> Node tab -> Signals -> body_entered -> Connect to this script
 func _on_attack_area_2d_body_entered(body):
-	if body.is_in_group("enemies"):
-		# Assuming your enemy has a function called take_damage
-		if body.has_method("take_damage"):
-			body.take_damage(10) # 10 damage
-			print("Hit enemy!")
+	if body.has_method("take_damage"):
+		# Calculate knockback direction (away from player)
+		var knockback_dir = global_position.direction_to(body.global_position)
+		
+		# Deal damage and apply knockback
+		body.take_damage(attack_damage, knockback_dir * attack_knockback)
+		print("Hit enemy for ", attack_damage, " damage!")
+
+# Player takes damage from enemies
+func take_damage(amount: float, knockback_force: Vector2 = Vector2.ZERO) -> void:
+	print("Player takes ", amount, " damage!")
+	
+	# Apply knockback
+	if knockback_force != Vector2.ZERO:
+		velocity = knockback_force
+	
+	# Add your health system here
+	# health -= amount
+	# if health <= 0:
+	#     die()
