@@ -1,4 +1,4 @@
-[gd_scene load_steps=48 format=3 uid="uid://cjk2dhbjen5nj"]
+[gd_scene load_steps=49 format=3 uid="uid://cjk2dhbjen5nj"]
 
 [ext_resource type="Script" uid="uid://cx7ma1664tig2" path="res://scripts/character/mainCharacter.gd" id="1_e6tc2"]
 [ext_resource type="Texture2D" uid="uid://d2d73q7fxa3ln" path="res://Striker/spr_StrikerSlash_stripWithEffect.png" id="2_fsers"]
@@ -291,6 +291,9 @@ gradient = SubResource("Gradient_fsers")
 fill = 1
 fill_from = Vector2(0.5263158, 0.5056391)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fsers"]
+size = Vector2(39, 20)
+
 [node name="Main_Character" type="Node2D"]
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="."]
@@ -300,7 +303,7 @@ friction = 2800.0
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D"]
 sprite_frames = SubResource("SpriteFrames_3q715")
 animation = &"attack"
-frame_progress = 0.8467298
+frame_progress = 0.3628421
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]
 position = Vector2(3, 6)
@@ -339,3 +342,9 @@ texture = SubResource("GradientTexture2D_fsers")
 scale = Vector2(1.8600119, 1.8975922)
 energy = 0.75
 texture = SubResource("GradientTexture2D_q6spo")
+
+[node name="AttackArea2D" type="Area2D" parent="CharacterBody2D"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D/AttackArea2D"]
+position = Vector2(-5.5, 0)
+shape = SubResource("RectangleShape2D_fsers")

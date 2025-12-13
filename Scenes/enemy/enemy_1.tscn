@@ -261,7 +261,6 @@ animations = [{
 size = Vector2(60, 20)
 
 [node name="CharacterBody2D" type="CharacterBody2D"]
-collision_layer = 2
 script = ExtResource("1_bnbwa")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
