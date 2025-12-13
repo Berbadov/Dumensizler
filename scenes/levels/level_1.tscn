@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=4 uid="uid://bwrbeymxq7emm"]
+[gd_scene load_steps=30 format=4 uid="uid://bwrbeymxq7emm"]
 
 [ext_resource type="PackedScene" uid="uid://cjk2dhbjen5nj" path="res://Scenes/main_character.tscn" id="2_nsrm0"]
 [ext_resource type="Texture2D" uid="uid://dwp2ffmsyeccu" path="res://Assets/Tiles/Bahce-Tiles-Sheet-Sheet.png" id="2_yffda"]
@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://db4neamn0ict0" path="res://Assets/Tiles/dis-kale-duvari-tileset.png" id="7_dsuda"]
 [ext_resource type="Texture2D" uid="uid://2eiaggpn7hl7" path="res://Assets/Tiles/objects.png" id="8_s5b24"]
 [ext_resource type="PackedScene" uid="uid://cgov55tn61pdb" path="res://Scenes/moving_platfrom.tscn" id="9_dsuda"]
+[ext_resource type="PackedScene" uid="uid://bpfbb4d54j8ms" path="res://Scenes/enemy/basic_enemy/basic_enemy.tscn" id="10_s5b24"]
 
 [sub_resource type="Environment" id="Environment_yffda"]
 background_mode = 3
@@ -721,10 +722,9 @@ sources/4 = SubResource("TileSetAtlasSource_lpshy")
 [node name="level_1" type="Node2D"]
 
 [node name="Main_Character" parent="." instance=ExtResource("2_nsrm0")]
-position = Vector2(1321, -352)
+position = Vector2(60, -55)
 
 [node name="CanvasModulate2" type="CanvasModulate" parent="."]
-visible = false
 color = Color(0, 0, 0, 1)
 
 [node name="WorldEnvironment2" type="WorldEnvironment" parent="."]
@@ -773,3 +773,14 @@ position = Vector2(1377, -372)
 collision_mask = 4
 speed = 150.0
 path_points = [Vector2(0, 0), Vector2(100, 0), Vector2(100, -150), Vector2(0, -150)]
+
+[node name="Basic_Enemy" parent="." instance=ExtResource("10_s5b24")]
+position = Vector2(262, -48)
+
+[node name="Basic_Enemy2" parent="." instance=ExtResource("10_s5b24")]
+position = Vector2(529, -129)
+
+[node name="Basic_Enemy3" parent="." instance=ExtResource("10_s5b24")]
+position = Vector2(992, -192)
+patrol_distance = 75.0
+detection_range = 150.0

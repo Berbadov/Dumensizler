@@ -1,6 +1,6 @@
 extends CharacterBody2D
 
-## Boss with visuals and better structure - FIXED
+## Boss with visuals, better structure, and detection mechanic
 
 @export_group("Stats")
 @export var max_health := 100.0
@@ -12,6 +12,11 @@ extends CharacterBody2D
 @export var attack_telegraph_time := 0.8  
 @export var keep_distance := 60.0
 @export var aggression := 0.5  
+
+@export_group("Detection")
+@export var detection_range := 400.0  # How far the boss can detect player
+@export var lose_detection_delay := 2.0  # Time before losing sight after player leaves
+@export var show_detection_indicator := true  # Visual feedback on detection
 
 @export_group("Attack Settings")
 @export var attack_damage := 15.0
@@ -68,6 +73,11 @@ var is_charging := false
 var is_dead := false
 var is_pausing := false  
 
+# Detection variables
+var player_detected := false
+var player_in_detection_area := false
+var detection_lost_timer := 0.0
+
 var dash_direction := Vector2.ZERO
 var dash_type := "normal"
 var dashes_remaining := 0
@@ -101,6 +111,16 @@ func _ready() -> void:
 		raycast.enabled = true
 		raycast.collision_mask = 1  
 	
+	# Setup detection area
+	if detection_area:
+		detection_area.body_entered.connect(_on_detection_area_entered)
+		detection_area.body_exited.connect(_on_detection_area_exited)
+		
+		# Configure detection area if it has a CollisionShape2D
+		var collision_shape = detection_area.get_node_or_null("CollisionShape2D")
+		if collision_shape and collision_shape.shape is CircleShape2D:
+			collision_shape.shape.radius = detection_range
+	
 	_play_animation("idle")
 
 func _physics_process(delta: float) -> void:
@@ -116,6 +136,9 @@ func _physics_process(delta: float) -> void:
 	if trace_timer > 0:
 		trace_timer -= delta
 	
+	# Update detection status
+	_update_detection(delta)
+	
 	if player and raycast:
 		raycast.target_position = to_local(player.global_position)
 	
@@ -124,7 +147,8 @@ func _physics_process(delta: float) -> void:
 		if direction_to_player != 0:
 			animated_sprite.flip_h = direction_to_player < 0
 	
-	if player and not is_dashing:
+	# Only apply separation if player is detected
+	if player and not is_dashing and player_detected:
 		var distance_to_player = global_position.distance_to(player.global_position)
 		var min_separation = 40.0  
 		
@@ -145,8 +169,62 @@ func _physics_process(delta: float) -> void:
 	
 	move_and_slide()
 
+# --- DETECTION SYSTEM ---
+
+func _on_detection_area_entered(body: Node2D) -> void:
+	if body.is_in_group("player"):
+		player_in_detection_area = true
+		detection_lost_timer = 0.0
+		
+		if not player_detected:
+			player_detected = true
+			_on_player_detected()
+
+func _on_detection_area_exited(body: Node2D) -> void:
+	if body.is_in_group("player"):
+		player_in_detection_area = false
+		# Start countdown to lose detection
+
+func _update_detection(delta: float) -> void:
+	# If player is not in detection area, start losing detection
+	if not player_in_detection_area and player_detected:
+		detection_lost_timer += delta
+		
+		if detection_lost_timer >= lose_detection_delay:
+			player_detected = false
+			_on_player_lost()
+	else:
+		detection_lost_timer = 0.0
+
+func _on_player_detected() -> void:
+	# Visual/audio feedback when player is detected
+	if show_detection_indicator and warning_icon:
+		warning_icon.visible = true
+		warning_icon.modulate = Color(1, 1, 0, 1)  # Yellow for detection
+		
+		var tween = create_tween()
+		tween.tween_property(warning_icon, "scale", Vector2(1.0, 1.0), 0.2).from(Vector2.ZERO)
+		tween.tween_interval(0.5)
+		tween.tween_property(warning_icon, "modulate:a", 0.0, 0.3)
+		tween.tween_callback(func(): warning_icon.visible = false)
+	
+	print("Boss detected player!")
+
+func _on_player_lost() -> void:
+	# Player has left detection range
+	print("Boss lost sight of player")
+	
+	# Cancel any ongoing attacks/dashes if desired
+	# is_attacking = false
+	# is_dashing = false
+
+# --- AI BEHAVIOR ---
+
 func _process_ai(delta: float) -> void:
-	if not player: 
+	# If player is not detected, just idle
+	if not player_detected or not player:
+		velocity = Vector2.ZERO
+		_play_animation("idle")
 		return
 	
 	var distance_to_player = global_position.distance_to(player.global_position)
@@ -338,8 +416,6 @@ func start_multi_dash(initial_direction: Vector2) -> void:
 
 # --- ATTACK FUNCTIONS ---
 
-		
-
 func start_attack() -> void:
 	is_attacking = true
 	attack_timer = attack_cooldown
@@ -375,7 +451,6 @@ func _perform_attack() -> void:
 	
 	var distance = global_position.distance_to(player.global_position)
 	if distance <= attack_range:
-		# Now calls the updated Player methods
 		if player.has_method("take_damage"):
 			player.take_damage(attack_damage)
 			print("Boss attacked player for ", attack_damage, " damage")
@@ -385,9 +460,6 @@ func _perform_attack() -> void:
 
 func _process_charging(_delta: float) -> void:
 	velocity = Vector2.ZERO
-	
-	if animated_sprite:
-		pass
 
 func _process_attack(_delta: float) -> void:
 	velocity = Vector2.ZERO
@@ -432,7 +504,6 @@ func hit_player_with_dash() -> void:
 	if dash_type == "charge": 
 		damage *= 1.5
 	
-	# Calls the updated Player methods
 	if player.has_method("take_damage"):
 		player.take_damage(damage)
 		print("Boss dash hit player for ", damage, " damage")
@@ -442,7 +513,6 @@ func hit_player_with_dash() -> void:
 
 # --- DAMAGE & DEATH ---
 
-# UPDATED: Added knockback parameter to match Player call signature
 func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 	if is_dead:
 		return
@@ -450,9 +520,8 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 	health -= amount
 	print("Boss Health: ", health, "/", max_health)
 	
-	# Small visual feedback for knockback, even if boss doesn't move much
 	if knockback != Vector2.ZERO:
-		position += knockback * 0.1 # Slight nudge
+		position += knockback * 0.1
 	
 	if animated_sprite:
 		var tween = create_tween()
