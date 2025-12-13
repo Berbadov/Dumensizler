@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=4 uid="uid://bwrbeymxq7emm"]
+[gd_scene load_steps=36 format=4 uid="uid://bwrbeymxq7emm"]
 
 [ext_resource type="Script" path="res://Scripts/Level1Script.gd" id="1_041ro"]
 [ext_resource type="PackedScene" uid="uid://cjk2dhbjen5nj" path="res://Scenes/main_character.tscn" id="2_nsrm0"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://cgov55tn61pdb" path="res://Scenes/moving_platfrom.tscn" id="9_dsuda"]
 [ext_resource type="PackedScene" uid="uid://bpfbb4d54j8ms" path="res://Scenes/enemy/basic_enemy/basic_enemy.tscn" id="10_s5b24"]
 [ext_resource type="Script" path="res://scripts/FallBorderScript.gd" id="11_sskdo"]
+[ext_resource type="PackedScene" uid="uid://d3rc04x312poh" path="res://Scenes/Items/skill_pick_up.tscn" id="13_n8oda"]
 
 [sub_resource type="Environment" id="Environment_yffda"]
 background_mode = 3
@@ -817,6 +818,9 @@ position = Vector2(-69, -16)
 rotation = 1.5707964
 shape = SubResource("RectangleShape2D_n8oda")
 disabled = true
+
+[node name="skillPickUp" parent="." instance=ExtResource("13_n8oda")]
+position = Vector2(183, -61)
 
 [connection signal="area_entered" from="FallBorder" to="FallBorder" method="_on_area_entered"]
 [connection signal="body_entered" from="FallBorder" to="FallBorder" method="_on_body_entered"]
