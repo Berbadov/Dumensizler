@@ -1,4 +1,8 @@
 extends CharacterBody2D
+#SOUNDSTUFF
+const Hurt_Sound = preload("uid://cj442b78hklgb")
+const JUMP_SOUND = preload("uid://ddbn1yljyks5l")
+const MeleeSwing_Sound = preload("uid://sp8gcwbm7l65")
 
 # --- Health & Damage Settings ---
 @export_group("Health")
@@ -115,6 +119,8 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 	current_health -= amount
 	print("Player Hit! Health: ", current_health)
 	
+	play_sound(Hurt_Sound)
+	
 	if knockback != Vector2.ZERO:
 		velocity = knockback
 		is_dashing = false
@@ -199,7 +205,8 @@ func _perform_jump():
 	jump_buffer_timer = 0 
 	coyote_timer = 0      
 	jumps_remaining -= 1
-
+	
+	play_sound(JUMP_SOUND)
 # --- Dash Logic ---
 
 func _start_dash():
@@ -234,6 +241,8 @@ func _start_attack():
 	can_attack = false
 	attack_timer = attack_duration
 	attack_cooldown_timer = attack_cooldown
+	
+	play_sound(MeleeSwing_Sound)
 	
 	if attack_area: 
 		attack_area.monitoring = true
@@ -305,3 +314,17 @@ func one_way_collision_down_movement():
 			last_down_press_time = 0.0 
 		else:
 			last_down_press_time = current_time
+
+func play_sound(stream: AudioStream, volume_db: float = -10.0) -> void:
+	if stream == null: return
+	
+	var sfx_player = AudioStreamPlayer.new()
+	sfx_player.stream = stream
+	
+	sfx_player.volume_db = volume_db
+	
+	add_child(sfx_player)
+	sfx_player.play()
+	
+	await sfx_player.finished
+	sfx_player.queue_free()
