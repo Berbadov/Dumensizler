@@ -1,9 +1,10 @@
-[gd_scene load_steps=40 format=3 uid="uid://cgwkgn0c3wa88"]
+[gd_scene load_steps=42 format=3 uid="uid://cgwkgn0c3wa88"]
 
 [ext_resource type="Script" uid="uid://dxn26abu5qh6b" path="res://scripts/enemy_1/enemy_1.gd" id="1_bnbwa"]
 [ext_resource type="Texture2D" uid="uid://bdv2w1ekd5ma5" path="res://Undead executioner puppet/png/attacking.png" id="2_s6ri4"]
 [ext_resource type="Texture2D" uid="uid://dkd6w6e4fgnat" path="res://Undead executioner puppet/png/death.png" id="3_ur2xw"]
 [ext_resource type="Texture2D" uid="uid://csyvynrok2sa1" path="res://Undead executioner puppet/png/idle2.png" id="4_fgt3u"]
+[ext_resource type="Texture2D" uid="uid://bf7unj7yc60mx" path="res://Graphics/Sprites/icon.svg" id="5_s6ri4"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4dc58"]
 atlas = ExtResource("2_s6ri4")
@@ -256,6 +257,9 @@ animations = [{
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_oucdq"]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ur2xw"]
+size = Vector2(60, 20)
+
 [node name="CharacterBody2D" type="CharacterBody2D"]
 collision_layer = 2
 script = ExtResource("1_bnbwa")
@@ -267,3 +271,20 @@ autoplay = "die"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CapsuleShape2D_oucdq")
+
+[node name="RayCast2D" type="RayCast2D" parent="."]
+target_position = Vector2(37, 0)
+
+[node name="WarningIcon" type="Sprite2D" parent="."]
+position = Vector2(-2.999999, -34)
+scale = Vector2(0.17187503, 0.14843747)
+texture = ExtResource("5_s6ri4")
+
+[node name="HitboxArea" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxArea"]
+position = Vector2(-1, 0)
+shape = SubResource("RectangleShape2D_ur2xw")
+
+[node name="AimLine" type="Line2D" parent="."]
+points = PackedVector2Array(-1, 0, -1, -1)

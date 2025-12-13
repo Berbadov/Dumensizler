@@ -300,7 +300,7 @@ friction = 2800.0
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D"]
 sprite_frames = SubResource("SpriteFrames_3q715")
 animation = &"attack"
-frame_progress = 0.6339566
+frame_progress = 0.8467298
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]
 position = Vector2(3, 6)

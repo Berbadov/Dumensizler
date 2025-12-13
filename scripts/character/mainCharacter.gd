@@ -1,127 +1,150 @@
 extends CharacterBody2D
 
-# Movement properties - Sharper, more responsive like Hollow Knight
+
+@export_group("Movement")
 @export var speed = 220.0
-@export var acceleration = 2000.0  
-@export var friction = 800.0  
-@export var jump_force = -400.0
+@export var acceleration = 2500.0 
+@export var friction = 1800.0  
 @export var gravity = 1600.0
+@export var terminal_velocity = 2000.0 # Çok hızlı düşmeyi engellemek için
 
-# Dash properties - Hollow Knight style
-@export var dash_speed = 650.0
-@export var dash_duration = 0.25
-@export var dash_cooldown = 0.6  # Shorter cooldown for more fluid gameplay
-
-# Attack properties
-@export var attack_damage = 10.0
-@export var attack_duration = 0.2  # Shorter, snappier attacks
-@export var attack_cooldown = 0.3  # Can attack more frequently
-@export var attack_knockback = 200.0  # Knockback force applied to enemies
-
-# Jump properties
+# --- Jump Settings ---
+@export_group("Jump")
+@export var jump_force = -400.0
 @export var max_jumps = 2
-var jumps_remaining = max_jumps
+@export var jump_cut_height = 0.5 # Tuşu bırakınca hızın ne kadarı kesilecek (min jump)
+@export var coyote_time = 0.1     # Boşluğa düştükten sonraki zıplama şansı (sn)
+@export var jump_buffer_time = 0.1 # Yere değmeden basılan tuşu hatırlama (sn)
 
-# Nodes
+# --- Dash Settings ---
+@export_group("Dash")
+@export var dash_speed = 700.0
+@export var dash_duration = 0.2
+@export var dash_cooldown = 0.5
+
+# --- Attack Settings ---
+@export_group("Combat")
+@export var attack_damage = 10.0
+@export var attack_duration = 0.3
+@export var attack_cooldown = 0.35
+@export var attack_knockback = 200.0
+@export var pogo_force = -500.0 # Aşağı saldırıda oyuncuyu yukarı fırlatma gücü
+
+# --- Nodes ---
 @onready var animated_sprite = $AnimatedSprite2D
-@onready var collision_shape = $CollisionShape2D
-# Reference to the Area2D used for hitting enemies
-@onready var attack_area = $AttackArea2D 
+@onready var attack_area = $AttackArea2D
 
-var is_jumping = false
+# --- State Variables ---
+var jumps_remaining = 0
 var is_dashing = false
 var can_dash = true
-var dash_timer = 0.0
-var dash_cooldown_timer = 0.0
-var dash_direction = Vector2.ZERO
-
-# Attack state variables
 var is_attacking = false
 var can_attack = true
+
+# --- Timers (Code-based) ---
+var coyote_timer = 0.0
+var jump_buffer_timer = 0.0
+var dash_timer = 0.0
+var dash_cooldown_timer = 0.0
 var attack_timer = 0.0
 var attack_cooldown_timer = 0.0
+var last_down_press_time = 0.0 # Pressing double "S" to descent from a platform
+const DOUBLE_TAP_TIME = 0.25 # Çift vuruşun algılanacağı maksimum süre (saniye)
 
 func _ready() -> void:
 	add_to_group("player")
-	# Disable attack hitbox by default
-	if attack_area:
-		attack_area.monitoring = false
+	if attack_area: attack_area.monitoring = false
 
 func _physics_process(delta):
-	# Update attack timers
-	if not can_attack:
-		attack_cooldown_timer -= delta
-		if attack_cooldown_timer <= 0:
-			can_attack = true
-			
-	if is_attacking:
-		attack_timer -= delta
-		if attack_timer <= 0:
-			_end_attack()
-
-	# Update dash cooldown timer
-	if not can_dash:
-		dash_cooldown_timer -= delta
-		if dash_cooldown_timer <= 0:
-			can_dash = true
+	# Timer Updates
+	_handle_timers(delta)
 	
-	# Update dash duration timer
+	# Dash Logic (Priority 1)
 	if is_dashing:
-		dash_timer -= delta
-		if dash_timer <= 0:
-			is_dashing = false
-			# Stop momentum after dash ends (Hollow Knight style)
-			velocity.x = 0
-			velocity.y = 0
-	
-	# Handle dash input
-	if Input.is_action_just_pressed("dash") and can_dash and not is_dashing:
+		_process_dash(delta)
+		return # Dash sırasında diğer fizikleri iptal et
+		
+	# Input & State Management
+	if Input.is_action_just_pressed("dash") and can_dash:
 		_start_dash()
-	
-	# HOLLOW KNIGHT STYLE DASH: Linear movement, no gravity
-	if is_dashing:
-		velocity = dash_direction * dash_speed  # Pure horizontal dash
-		move_and_slide()
-		_update_animation(dash_direction)
-		return  # Skip gravity and normal movement during dash
-
-	# Handle Attack Input - can attack while moving now
-	if Input.is_action_just_pressed("attack") and can_attack and not is_dashing:
+		return
+		
+	# Attack Logic
+	if Input.is_action_just_pressed("attack") and can_attack:
 		_start_attack()
+		
+	# Movement Logic
+	_apply_gravity(delta)
+	_handle_movement(delta)
+	one_way_collision_down_movement()
+	_handle_jump(delta)
 	
-	# REMOVED: Stop movement while attacking - now you can move while attacking!
-	# This makes combat more fluid like in Hollow Knight
-
-	# Handle horizontal movement - SHARPER, more responsive
-	var input_vector = Input.get_vector("left", "right", "up", "down")
-	var desired_velocity = input_vector.x * speed
-	
-	# Apply acceleration/friction with higher values for snappy feel
-	if input_vector.x != 0:
-		velocity.x = move_toward(velocity.x, desired_velocity, acceleration * delta)
-	else:
-		velocity.x = move_toward(velocity.x, 0, friction * delta)
-	
-	# Handle jumping with double jump
-	if Input.is_action_just_pressed("jump") and jumps_remaining > 0:
-		velocity.y = jump_force
-		is_jumping = true
-		jumps_remaining -= 1
-	
-	# Apply gravity (only when NOT dashing)
-	if not is_on_floor():
-		velocity.y += gravity * delta
-	else:
-		is_jumping = false
-		jumps_remaining = max_jumps  # Reset jumps when landing
-		if velocity.y > 0:
-			velocity.y = 0
-	
-	# Move the character
 	move_and_slide()
 	
-	# Update animations
-	_update_animation(input_vector)
+	# Visuals
+	_update_animation()
+
+# --- Core Mechanics ---
+
+func _handle_timers(delta):
+	# Cooldowns
+	if not can_dash:
+		dash_cooldown_timer -= delta
+		if dash_cooldown_timer <= 0: can_dash = true
+		
+	if not can_attack:
+		attack_cooldown_timer -= delta
+		if attack_cooldown_timer <= 0: can_attack = true
+	
+	if is_attacking:
+		attack_timer -= delta
+		if attack_timer <= 0: _end_attack()
+	
+	# Jump Helpers
+	if is_on_floor():
+		coyote_timer = coyote_time
+		jumps_remaining = max_jumps
+	else:
+		coyote_timer -= delta
+		
+	if Input.is_action_just_pressed("jump"):
+		jump_buffer_timer = jump_buffer_time
+	else:
+		jump_buffer_timer -= delta
+
+func _apply_gravity(delta):
+	if not is_on_floor():
+		velocity.y += gravity * delta
+		velocity.y = min(velocity.y, terminal_velocity) # Terminal velocity
+
+func _handle_movement(delta):
+	var input_axis = Input.get_axis("left", "right")
+	
+	if input_axis != 0:
+		velocity.x = move_toward(velocity.x, input_axis * speed, acceleration * delta)
+	else:
+		velocity.x = move_toward(velocity.x, 0, friction * delta)
+
+func _handle_jump(delta):
+	# Normal & Coyote Jump
+	# Buffer varsa VE (yerdeysek VEYA coyote time içindeysek VEYA havada zıplama hakkımız varsa)
+	if jump_buffer_timer > 0:
+		if is_on_floor() or coyote_timer > 0:
+			_perform_jump()
+		elif jumps_remaining > 0 and jumps_remaining < max_jumps: # Double jump
+			_perform_jump()
+			
+	# Variable Jump Height (Tuşu erken bırakırsan zıplamayı kes)
+	if Input.is_action_just_released("jump") and velocity.y < 0:
+		velocity.y *= jump_cut_height
+
+func _perform_jump():
+	velocity.y = jump_force
+	jump_buffer_timer = 0 # Buffer'ı tüket
+	coyote_timer = 0      # Coyote'yi tüket
+	jumps_remaining -= 1
+
+# --- Dash Logic ---
 
 func _start_dash():
 	is_dashing = true
@@ -129,95 +152,106 @@ func _start_dash():
 	dash_timer = dash_duration
 	dash_cooldown_timer = dash_cooldown
 	
-	# Cancel attack if we dash
-	if is_attacking:
-		_end_attack()
-	
+	# Dash yönünü belirle
 	var input_x = Input.get_axis("left", "right")
-	
-	# Determine dash direction based on input or facing direction
+	var dash_dir = Vector2.RIGHT
 	if input_x != 0:
-		dash_direction = Vector2(input_x, 0).normalized()
+		dash_dir = Vector2(input_x, 0)
 	else:
-		dash_direction = Vector2.RIGHT if not animated_sprite.flip_h else Vector2.LEFT
+		dash_dir = Vector2.LEFT if animated_sprite.flip_h else Vector2.RIGHT
+		
+	velocity = dash_dir * dash_speed
 	
-	# Lock vertical velocity to 0 for pure horizontal dash
-	velocity.y = 0
+	if is_attacking: _end_attack() # Dash atağı iptal eder
 
-# Start the attack logic
+func _process_dash(delta):
+	dash_timer -= delta
+	if dash_timer <= 0:
+		is_dashing = false
+		velocity = Vector2.ZERO # Hareketi durdur
+
+	move_and_slide() # Gravitysiz hareket
+
+# --- Attack Logic ---
+
 func _start_attack():
 	is_attacking = true
 	can_attack = false
 	attack_timer = attack_duration
 	attack_cooldown_timer = attack_cooldown
 	
-	# Enable the hitbox
-	if attack_area:
+	if attack_area: 
 		attack_area.monitoring = true
 		
-	# Play attack animation immediately
+		# Yön ayarlama
+		if Input.is_action_pressed("down") and not is_on_floor():
+			attack_area.position.y = 20 # Hitbox'ı aşağı al (değer sprite'a göre değişir)
+			attack_area.scale.x = 1
+		else:
+			attack_area.position.y = 0 # Merkeze al
+			# Sağ/Sol flip logic update'de yapılıyor ama burada da emin olalım
+			attack_area.scale.x = -1 if animated_sprite.flip_h else 1
+
 	if animated_sprite.sprite_frames.has_animation("attack"):
 		animated_sprite.play("attack")
 
-# Clean up attack state
 func _end_attack():
 	is_attacking = false
-	if attack_area:
+	if attack_area: 
 		attack_area.monitoring = false
-	# Animation update will happen in next physics process call
+		attack_area.position.y = 0 # Reset pozisyon
 
-func _update_animation(input_vector):
-	# Update sprite direction based on movement (even while attacking)
-	if input_vector.x > 0:
-		animated_sprite.flip_h = false
-		# Flip the attack area to match direction
-		if attack_area: attack_area.scale.x = 1 
-	elif input_vector.x < 0:
-		animated_sprite.flip_h = true
-		# Flip the attack area to match direction
-		if attack_area: attack_area.scale.x = -1
+# --- Visuals & Signals ---
+
+func _update_animation():
+	# Flip logic
+	var input_axis = Input.get_axis("left", "right")
+	if input_axis > 0: animated_sprite.flip_h = false
+	elif input_axis < 0: animated_sprite.flip_h = true
 	
-	# Priority: Attack animation if attacking
-	if is_attacking:
-		if animated_sprite.animation != "attack":
-			animated_sprite.play("attack")
+	if is_attacking: return # Saldırı animasyonu öncelikli
+	
+	if is_dashing:
+		if animated_sprite.sprite_frames.has_animation("dash"):
+			animated_sprite.play("dash")
 		return
 
-	# Play dash animation if available
-	if is_dashing and animated_sprite.sprite_frames.has_animation("dash"):
-		animated_sprite.play("dash")
+	if not is_on_floor():
+		if animated_sprite.sprite_frames.has_animation("jump"):
+			animated_sprite.play("jump")
 		return
-	
-	# Play movement animation
-	if input_vector.x != 0:
+
+	if input_axis != 0:
 		animated_sprite.play("run")
 	else:
 		animated_sprite.play("idle")
-	
-	# Optional: Add jump animation
-	if is_jumping and animated_sprite.sprite_frames.has_animation("jump"):
-		animated_sprite.play("jump")
 
-# Connect this signal in the editor!
-# Select your AttackArea2D node -> Node tab -> Signals -> body_entered -> Connect to this script
-func _on_attack_area_2d_body_entered(body):
+# Sinyal bağlantısını editörden yapmayı unutma!
+func _on_attack_area_2d_body_entered(body: Node2D) -> void:
 	if body.has_method("take_damage"):
-		# Calculate knockback direction (away from player)
 		var knockback_dir = global_position.direction_to(body.global_position)
-		
-		# Deal damage and apply knockback
 		body.take_damage(attack_damage, knockback_dir * attack_knockback)
-		print("Hit enemy for ", attack_damage, " damage!")
+		
+		# Pogo Effect (Hollow Knight Style)
+		# Eğer aşağı saldırıyorsak ve bir şeye vurduysak oyuncuyu zıplat
+		if Input.is_action_pressed("down") and not is_on_floor():
+			velocity.y = pogo_force
+			jumps_remaining = max_jumps # Pogo double jump'ı yeniler (opsiyonel)
+			is_dashing = false # Pogo dash'i keser
 
-# Player takes damage from enemies
-func take_damage(amount: float, knockback_force: Vector2 = Vector2.ZERO) -> void:
-	print("Player takes ", amount, " damage!")
-	
-	# Apply knockback
-	if knockback_force != Vector2.ZERO:
-		velocity = knockback_force
-	
-	# Add your health system here
-	# health -= amount
-	# if health <= 0:
-	#     die()
+
+func one_way_collision_down_movement():
+	if Input.is_action_just_pressed("down") and is_on_floor():
+		var current_time = Time.get_ticks_msec() / 1000.0
+		if current_time - last_down_press_time < DOUBLE_TAP_TIME:
+			# 1. Hızlı Çift Vuruş gerçekleşti, platformdan düşme işlemini yap
+			global_position += Vector2(0, 2)
+			
+			# 2. Hareketi zorla güncelleme
+			move_and_slide()
+			
+			# Çift vuruşu sıfırla, böylece yanlışlıkla üçlü vuruş olmaz
+			last_down_press_time = 0.0 
+		else:
+			# İlk vuruş zamanını kaydet
+			last_down_press_time = current_time
