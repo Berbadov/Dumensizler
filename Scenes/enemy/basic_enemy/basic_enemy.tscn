@@ -317,15 +317,15 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_slxnw"]
-radius = 8.0
+radius = 7.0
 height = 42.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vw0ne"]
 size = Vector2(61, 25.25)
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_jffh6"]
-radius = 9.0
-height = 40.0
+radius = 8.0
+height = 46.0
 
 [node name="Basic_Enemy" type="CharacterBody2D"]
 script = ExtResource("1_yf7jl")
@@ -358,7 +358,7 @@ target_position = Vector2(51, 0)
 [node name="BodyContactArea" type="Area2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BodyContactArea"]
-position = Vector2(0, -11)
+position = Vector2(0, -7)
 shape = SubResource("CapsuleShape2D_jffh6")
 
 [connection signal="body_entered" from="BodyContactArea" to="." method="_on_body_contact_area_body_entered"]
