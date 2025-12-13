@@ -43,12 +43,12 @@ var attack_timer = 0.0
 var attack_windup_timer = 0.0
 var hitbox_active = false
 var is_dying = false
-var has_dealt_damage = false  # NEW: Track if damage was dealt this attack
+var has_dealt_damage = false  # Track if damage was dealt this attack
 
 # --- Footstep Variables ---
 var step_timer = 1
-const STEP_INTERVAL = 2 # Changed to 0.6 for fewer steps (slower pace)
-const STEP_HEARING_DISTANCE = 500.0 # Only play sound if player is within 500 pixels
+const STEP_INTERVAL = 1 
+const STEP_HEARING_DISTANCE = 500.0 
 
 # --- Patrol Variables ---
 var patrol_direction = 1
@@ -58,7 +58,7 @@ var patrol_start_position = Vector2.ZERO
 var last_position = Vector2.ZERO
 var stuck_timer = 0.0
 var stuck_check_interval = 1.0
-const STUCK_THRESHOLD = 5.0  # If moved less than 5 pixels in 1 second
+const STUCK_THRESHOLD = 5.0 
 
 func _ready() -> void:
 	add_to_group("enemy")
@@ -72,9 +72,9 @@ func _ready() -> void:
 		add_child(floor_raycast)
 		floor_raycast.enabled = true
 		floor_raycast.exclude_parent = true
-		floor_raycast.collision_mask = 1  # Only detect layer 1 (world)
+		floor_raycast.collision_mask = 1 
 	floor_raycast.position = Vector2(0, 10)
-	floor_raycast.target_position = Vector2(35, 35)  # Diagonal check ahead
+	floor_raycast.target_position = Vector2(35, 35) 
 	
 	# Setup wall detection raycast
 	if not wall_raycast:
@@ -105,13 +105,21 @@ func _physics_process(delta):
 	# Handle timers
 	_handle_timers(delta)
 	
-	# --- FOOTSTEP LOGIC (UPDATED VOLUME) ---
+	# --- FOOTSTEP LOGIC ---
 	if is_on_floor() and abs(velocity.x) > 10 and not is_attacking:
 		step_timer -= delta
 		if step_timer <= 0:
+			var player = null
 			var players = get_tree().get_nodes_in_group("player")
 			if players.size() > 0:
-				var dist = global_position.distance_to(players[0].global_position)
+				player = players[0]
+			
+			# Fallback: Try to find by Name
+			if player == null and get_parent().has_node("Main_Character"):
+				player = get_parent().get_node("Main_Character")
+			
+			if player:
+				var dist = global_position.distance_to(player.global_position)
 				if dist < STEP_HEARING_DISTANCE:
 					play_sound(SKELETON_STEP, -20.0)
 			
@@ -131,7 +139,7 @@ func _physics_process(delta):
 		velocity.y += gravity * delta
 		velocity.y = min(velocity.y, terminal_velocity)
 	else:
-		velocity.y = 0  # Reset Y velocity on floor
+		velocity.y = 0 
 	
 	# Check for player in range
 	_check_for_player()
@@ -148,7 +156,7 @@ func _physics_process(delta):
 	move_and_slide()
 	
 	# Handle wall collision
-	if is_on_wall() and not is_attacking:
+	if is_on_wall() and not is_attacking and target_player == null:
 		patrol_direction *= -1
 		animated_sprite.flip_h = patrol_direction < 0
 	
@@ -180,10 +188,8 @@ func _check_if_stuck(delta):
 		var distance_moved = global_position.distance_to(last_position)
 		
 		if distance_moved < STUCK_THRESHOLD:
-			# We're stuck! Force turn around
 			patrol_direction *= -1
 			animated_sprite.flip_h = patrol_direction < 0
-			# Small push away from potential obstaclea
 			velocity.x = patrol_direction * walk_speed * 1.5
 		
 		last_position = global_position
@@ -207,7 +213,6 @@ func _patrol():
 		velocity.x = 0
 		return
 	
-	# Update raycast directions
 	if floor_raycast:
 		floor_raycast.target_position = Vector2(35 * patrol_direction, 35)
 		floor_raycast.force_raycast_update()
@@ -218,18 +223,20 @@ func _patrol():
 	
 	var should_turn = false
 	
-	# Check for ledge
 	if floor_raycast and not floor_raycast.is_colliding():
 		should_turn = true
 	
-	# Check for wall
 	if wall_raycast and wall_raycast.is_colliding():
 		should_turn = true
 	
-	# Check patrol distance
+	# --- SPIN FIX START ---
 	var distance_from_start = abs(global_position.x - patrol_start_position.x)
 	if distance_from_start > patrol_distance:
-		should_turn = true
+		# Only turn if we are facing AWAY from home
+		var direction_to_home = sign(patrol_start_position.x - global_position.x)
+		if direction_to_home != 0 and patrol_direction != direction_to_home:
+			should_turn = true
+	# --- SPIN FIX END ---
 	
 	if should_turn:
 		patrol_direction *= -1
@@ -246,12 +253,26 @@ func _move_toward_player():
 	var distance_to_player = global_position.distance_to(target_player.global_position)
 	var x_diff = target_player.global_position.x - global_position.x 
 	
-	# 1. Attack Check
-	if distance_to_player <= attack_range and can_attack and is_on_floor():
-		_start_attack()
-		return
+	# --- FIXED LOGIC START ---
+	# 1. Attack & Proximity Check
+	if distance_to_player <= attack_range:
+		# If ready to attack -> Attack
+		if can_attack and is_on_floor():
+			_start_attack()
+		
+		# If waiting on cooldown -> STAND STILL
+		# (This prevents it from trying to walk inside you and spinning)
+		else:
+			velocity.x = 0
+			
+			# Still face the player, but use a deadzone (10px) so it doesn't spin
+			if abs(x_diff) > 10.0:
+				animated_sprite.flip_h = x_diff < 0
+		
+		return # Stop here (don't run the movement code below)
+	# --- FIXED LOGIC END ---
 
-	# 2. Deadzone
+	# 2. Deadzone (Stop jittering when aligned but far away)
 	if abs(x_diff) < 10.0:
 		velocity.x = 0
 		return 
@@ -281,34 +302,31 @@ func _start_attack():
 	attack_cooldown_timer = attack_cooldown
 	velocity.x = 0
 	hitbox_active = false
-	has_dealt_damage = false  # NEW: Reset damage flag
+	has_dealt_damage = false 
 	
 	if attack_area:
 		attack_area.position.x = 30 if not animated_sprite.flip_h else -30
 		attack_area.monitoring = false
 
 func _activate_hitbox():
-	if attack_area and is_attacking and not has_dealt_damage:  # NEW: Check damage flag
+	if attack_area and is_attacking and not has_dealt_damage: 
 		attack_area.monitoring = true
 		hitbox_active = true
-		
-		# --- SWING SOUND (LOWER VOLUME) ---
 		play_sound(SWING, -15.0)
 
 func _end_attack():
 	is_attacking = false
 	hitbox_active = false
-	has_dealt_damage = false  # NEW: Reset flag
+	has_dealt_damage = false 
 	
 	if attack_area:
-		attack_area.monitoring = false  # CRITICAL: Disable monitoring
+		# FIX: Use set_deferred for safety here too
+		attack_area.set_deferred("monitoring", false)
 		attack_area.position.x = 0
 		
-		# NEW: Force clear any overlapping bodies
 		await get_tree().process_frame
 
 func _on_attack_area_body_entered(body: Node2D) -> void:
-	# NEW: Multiple safety checks
 	if not is_attacking or not hitbox_active or has_dealt_damage:
 		return
 	
@@ -316,17 +334,17 @@ func _on_attack_area_body_entered(body: Node2D) -> void:
 		return
 	
 	if body.has_method("take_damage"):
-		has_dealt_damage = true  # NEW: Mark damage as dealt
+		has_dealt_damage = true 
 		var knockback_dir = global_position.direction_to(body.global_position)
 		body.take_damage(attack_damage, knockback_dir * 300.0)
 		
-		# NEW: Immediately deactivate hitbox after first hit
 		_deactivate_hitbox()
 
 func _deactivate_hitbox():
 	hitbox_active = false
 	if attack_area:
-		attack_area.monitoring = false
+		# --- FIX: USE SET_DEFERRED TO PREVENT CRASH ---
+		attack_area.set_deferred("monitoring", false)
 
 # --- Health & Damage ---
 func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
@@ -334,10 +352,7 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 		return
 	
 	current_health -= amount
-	
-	# --- HURT SOUND (LOWER VOLUME) ---
 	play_sound(GOT_HURT, -10.0)
-	
 	print("Enemy Hit! Health: ", current_health)
 	
 	if knockback != Vector2.ZERO:
@@ -365,7 +380,8 @@ func die() -> void:
 	set_collision_mask_value(1, false)
 	
 	if attack_area:
-		attack_area.monitoring = false
+		# FIX: Use set_deferred for safety
+		attack_area.set_deferred("monitoring", false)
 	
 	if animated_sprite and animated_sprite.sprite_frames.has_animation("die"):
 		animated_sprite.sprite_frames.set_animation_loop("die", false)
@@ -416,3 +432,20 @@ func play_sound(stream: AudioStream, volume_db: float = 0.0) -> void:
 	
 	await sfx_player.finished
 	sfx_player.queue_free()
+
+
+func _on_body_contact_area_body_entered(body: Node2D) -> void:
+# 1. Ignore self
+	if body == self:
+		return
+
+	# 2. Check if it is the player (by group or name)
+	# We check has_method("take_damage") to be sure it's a destroyable object
+	if body.has_method("take_damage") and (body.is_in_group("player") or body.name == "Main_Character"):
+		
+		# 3. Calculate Knockback (Push player AWAY from skeleton center)
+		var knockback_dir = global_position.direction_to(body.global_position)
+		
+		# 4. Deal Damage
+		# You might want this to be lower than the sword attack (e.g., 5.0 or 10.0)
+		body.take_damage(10.0, knockback_dir * 400.0)
