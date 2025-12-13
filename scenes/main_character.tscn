@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://bcu32hepl7ti8" path="res://Striker/spr_StrikerJump_strip.png" id="3_ogw1n"]
 [ext_resource type="Texture2D" uid="uid://ceq7jjf3hegsx" path="res://Striker/spr_StrikerRun_strip.png" id="4_0d0nc"]
 [ext_resource type="Script" uid="uid://3op7eor8kkv2" path="res://scripts/character/camera_2d.gd" id="5_k0aba"]
-[ext_resource type="Script" uid="uid://di8agnne8idi5" path="res://Scripts/character/UI_script.gd" id="6_fsers"]
+[ext_resource type="Script" uid="uid://di8agnne8idi5" path="res://scripts/character/UI_script.gd" id="6_fsers"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1fj1i"]
 atlas = ExtResource("2_fsers")
@@ -313,7 +313,7 @@ position = Vector2(3, 6)
 shape = SubResource("CapsuleShape2D_uh1y6")
 
 [node name="Camera2D" type="Camera2D" parent="CharacterBody2D"]
-zoom = Vector2(1.415, 1.415)
+zoom = Vector2(2.6, 2.6)
 script = ExtResource("5_k0aba")
 
 [node name="IGUI" type="Control" parent="CharacterBody2D/Camera2D"]

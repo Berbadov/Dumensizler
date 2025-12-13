@@ -1,5 +1,6 @@
-[gd_scene load_steps=32 format=4 uid="uid://bwrbeymxq7emm"]
+[gd_scene load_steps=35 format=4 uid="uid://bwrbeymxq7emm"]
 
+[ext_resource type="Script" uid="uid://lhr5vkul2xlm" path="res://Scripts/Level1Script.gd" id="1_041ro"]
 [ext_resource type="PackedScene" uid="uid://cjk2dhbjen5nj" path="res://Scenes/main_character.tscn" id="2_nsrm0"]
 [ext_resource type="Texture2D" uid="uid://dwp2ffmsyeccu" path="res://Assets/Tiles/Bahce-Tiles-Sheet-Sheet.png" id="2_yffda"]
 [ext_resource type="Texture2D" uid="uid://6733rx177mng" path="res://Assets/Tiles/cit-Sheet.png" id="3_0lml3"]
@@ -10,7 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://2eiaggpn7hl7" path="res://Assets/Tiles/objects.png" id="8_s5b24"]
 [ext_resource type="PackedScene" uid="uid://cgov55tn61pdb" path="res://Scenes/moving_platfrom.tscn" id="9_dsuda"]
 [ext_resource type="PackedScene" uid="uid://bpfbb4d54j8ms" path="res://Scenes/enemy/basic_enemy/basic_enemy.tscn" id="10_s5b24"]
-[ext_resource type="Script" uid="uid://jhotcsmdtyoa" path="res://Scripts/FallBorderScript.gd" id="11_sskdo"]
+[ext_resource type="Script" uid="uid://jhotcsmdtyoa" path="res://scripts/FallBorderScript.gd" id="11_sskdo"]
 
 [sub_resource type="Environment" id="Environment_yffda"]
 background_mode = 3
@@ -722,10 +723,17 @@ sources/4 = SubResource("TileSetAtlasSource_lpshy")
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_041ro"]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_041ro"]
+size = Vector2(20, 227)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_n8oda"]
+size = Vector2(268, 70)
+
 [node name="level_1" type="Node2D"]
+script = ExtResource("1_041ro")
 
 [node name="Main_Character" parent="." instance=ExtResource("2_nsrm0")]
-position = Vector2(60, -55)
+position = Vector2(42, -63)
 
 [node name="CanvasModulate2" type="CanvasModulate" parent="."]
 color = Color(0, 0, 0, 1)
@@ -794,5 +802,22 @@ script = ExtResource("11_sskdo")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FallBorder"]
 shape = SubResource("WorldBoundaryShape2D_041ro")
 
+[node name="MusicTrigger" type="Area2D" parent="."]
+position = Vector2(49, -116)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MusicTrigger"]
+position = Vector2(2727, -156)
+shape = SubResource("RectangleShape2D_041ro")
+
+[node name="BossWall" type="StaticBody2D" parent="."]
+position = Vector2(2776, -272)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BossWall"]
+position = Vector2(-69, -16)
+rotation = 1.5707964
+shape = SubResource("RectangleShape2D_n8oda")
+disabled = true
+
 [connection signal="area_entered" from="FallBorder" to="FallBorder" method="_on_area_entered"]
 [connection signal="body_entered" from="FallBorder" to="FallBorder" method="_on_body_entered"]
+[connection signal="body_entered" from="MusicTrigger" to="." method="_on_music_trigger_body_entered"]
