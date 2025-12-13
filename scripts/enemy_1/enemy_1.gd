@@ -1,22 +1,30 @@
 extends CharacterBody2D
 
+# --- SOUNDS ---
+const DASH_SOUND = preload("uid://dfu7h01b6rss0")
+const GOT_HURT = preload("uid://7orhrc3i20pv")
+const SWING_SOUND = preload("uid://dk6oe3bjavpcc")
+
 ## Boss with visuals, better structure, and detection mechanic
 
 @export_group("Stats")
-@export var max_health := 100.0
+@export var max_health := 1.0
 @export var move_speed := 120.0  
-@export var dash_speed := 350.0  
+@export var dash_speed := 300.0  
+@export var invulnerability_duration := 1.0
 
 @export_group("AI Behavior")
-@export var decision_cooldown := 1.0  
+@export var decision_cooldown := 0.5  
 @export var attack_telegraph_time := 0.8  
 @export var keep_distance := 60.0
 @export var aggression := 0.5  
+@export var hover_height_high := 120.0 # High flying altitude
+@export var hover_height_low := 20.0   # Low swooping altitude
 
 @export_group("Detection")
-@export var detection_range := 400.0  # How far the boss can detect player
-@export var lose_detection_delay := 2.0  # Time before losing sight after player leaves
-@export var show_detection_indicator := true  # Visual feedback on detection
+@export var detection_range := 400.0  
+@export var lose_detection_delay := 2.0  
+@export var show_detection_indicator := true  
 
 @export_group("Attack Settings")
 @export var attack_damage := 15.0
@@ -26,18 +34,18 @@ extends CharacterBody2D
 
 @export_group("Dash Settings")
 @export var dash_distance := 250.0
-@export var dash_cooldown := 4.0  
-@export var dash_duration := 0.4  
+@export var dash_cooldown := 3.0 
+@export var dash_duration := 0.5  
 @export var dash_contact_damage := 20.0 
 @export var trace_interval := 0.05
 
 @export_group("Enhanced Dash Types")
 @export var surprise_dash_enabled := true
-@export var surprise_dash_speed := 450.0  
+@export var surprise_dash_speed := 400.0  
 @export var surprise_dash_chance := 0.2  
 
 @export var charge_dash_enabled := true
-@export var charge_dash_speed := 600.0  
+@export var charge_dash_speed := 550.0  
 @export var charge_dash_telegraph := 1.5  
 @export var charge_dash_chance := 0.2  
 
@@ -53,6 +61,7 @@ extends CharacterBody2D
 @export var animated_sprite: AnimatedSprite2D
 @export var hitbox_area: Area2D
 @export var detection_area: Area2D
+@onready var dash_collision: CollisionShape2D = $DashCollision
 
 @export_group("Personality")
 @export var idle_pause_chance := 0.3  
@@ -66,12 +75,17 @@ var attack_timer := 0.0
 var dash_timer := 0.0
 var decision_timer := 0.0
 var trace_timer := 0.0
+var is_invulnerable := false
 
 var is_attacking := false
 var is_dashing := false
 var is_charging := false
 var is_dead := false
 var is_pausing := false  
+
+# Dynamic Hover Variables
+var current_hover_target := 100.0
+var hover_change_timer := 0.0
 
 # Detection variables
 var player_detected := false
@@ -87,6 +101,13 @@ var last_attack_direction := Vector2.RIGHT
 func _ready() -> void:
 	health = max_health
 	player = get_tree().get_first_node_in_group("player")
+	
+	# Disable World Collision so he can fly through floors
+	set_collision_mask_value(1, false) 
+	
+	# Ensure dash collision starts disabled
+	if dash_collision:
+		dash_collision.disabled = true
 	
 	if not animated_sprite:
 		animated_sprite = get_node_or_null("AnimatedSprite2D")
@@ -136,6 +157,15 @@ func _physics_process(delta: float) -> void:
 	if trace_timer > 0:
 		trace_timer -= delta
 	
+	# Randomly change hover height for dynamic movement
+	hover_change_timer -= delta
+	if hover_change_timer <= 0:
+		if randf() > 0.5:
+			current_hover_target = hover_height_high
+		else:
+			current_hover_target = hover_height_low
+		hover_change_timer = randf_range(2.0, 4.0)
+
 	# Update detection status
 	_update_detection(delta)
 	
@@ -143,9 +173,11 @@ func _physics_process(delta: float) -> void:
 		raycast.target_position = to_local(player.global_position)
 	
 	if player and animated_sprite and not is_dead:
-		var direction_to_player = sign(player.global_position.x - global_position.x)
-		if direction_to_player != 0:
-			animated_sprite.flip_h = direction_to_player < 0
+		var x_diff = player.global_position.x - global_position.x
+		
+		# FIX: Deadzone so he doesn't flip rapidly when directly above
+		if abs(x_diff) > 10.0:
+			animated_sprite.flip_h = x_diff < 0
 	
 	# Only apply separation if player is detected
 	if player and not is_dashing and player_detected:
@@ -213,10 +245,6 @@ func _on_player_detected() -> void:
 func _on_player_lost() -> void:
 	# Player has left detection range
 	print("Boss lost sight of player")
-	
-	# Cancel any ongoing attacks/dashes if desired
-	# is_attacking = false
-	# is_dashing = false
 
 # --- AI BEHAVIOR ---
 
@@ -229,6 +257,15 @@ func _process_ai(delta: float) -> void:
 	
 	var distance_to_player = global_position.distance_to(player.global_position)
 	var direction = global_position.direction_to(player.global_position)
+	
+	# Calculate Dynamic Hover target
+	# If preparing to attack (attack timer low), force LOW hover
+	var active_hover_height = current_hover_target
+	if attack_timer < 0.5:
+		active_hover_height = hover_height_low
+		
+	var hover_target = player.global_position + Vector2(0, -active_hover_height)
+	var direction_to_hover = global_position.direction_to(hover_target)
 	
 	var can_see_player = true
 	if raycast:
@@ -266,14 +303,31 @@ func _process_ai(delta: float) -> void:
 			start_attack()
 			return
 	
+	# --- MOVEMENT & ALTITUDE CORRECTION ---
+	
+	# 1. Altitude Correction (Fly up if below floor/player)
+	if global_position.y > player.global_position.y:
+		velocity.y = -move_speed * 1.5
+		
+		# Only adjust X if not directly above player (prevents jitter)
+		if abs(player.global_position.x - global_position.x) > 10.0:
+			velocity.x = lerp(velocity.x, direction.x * move_speed, 2.0 * delta)
+		else:
+			velocity.x = lerp(velocity.x, 0.0, 5.0 * delta) # Slow down X movement
+			
+		_play_animation("run")
+		return 
+		
+	# 2. Normal Hover Movement
 	if distance_to_player > attack_range:
-		velocity = direction * move_speed
+		velocity = direction_to_hover * move_speed
 		_play_animation("run")
 	elif distance_to_player < keep_distance:
 		velocity = -direction * move_speed * 0.7
 		_play_animation("run")
 	else:
-		velocity = Vector2.ZERO
+		# Hover in place
+		velocity = direction_to_hover * (move_speed * 0.5)
 		_play_animation("idle")
 
 # --- VISUAL TELEGRAPH FUNCTIONS ---
@@ -333,15 +387,31 @@ func start_dash(direction: Vector2, type: String = "normal") -> void:
 	
 	is_dashing = true
 	dash_timer = dash_cooldown
-	dash_direction = direction.normalized()
+	
+	# Aim slightly higher than player center
+	var target_vec = direction
+	if player:
+		target_vec = global_position.direction_to(player.global_position + Vector2(0, -20))
+		
+	dash_direction = target_vec.normalized()
 	dash_type = type
 	can_damage_on_dash = true
 	trace_timer = 0.0
+	
+	# Enable separate dash collision
+	if dash_collision:
+		dash_collision.set_deferred("disabled", false)
+	
+	play_sound(DASH_SOUND, -10.0) # Sound Trigger
 	_play_animation("dash")
 	
 	await get_tree().create_timer(dash_duration).timeout
 	is_dashing = false
 	can_damage_on_dash = false
+	
+	# Disable dash collision
+	if dash_collision:
+		dash_collision.set_deferred("disabled", true)
 
 func start_surprise_dash(direction: Vector2) -> void:
 	show_warning_indicator(0.25)  
@@ -349,26 +419,46 @@ func start_surprise_dash(direction: Vector2) -> void:
 	
 	is_dashing = true
 	dash_timer = dash_cooldown * 0.7
-	dash_direction = direction.normalized()
+	
+	# Aim higher
+	var target_vec = direction
+	if player:
+		target_vec = global_position.direction_to(player.global_position + Vector2(0, -20))
+		
+	dash_direction = target_vec.normalized()
 	dash_type = "surprise"
 	can_damage_on_dash = true
 	trace_timer = 0.0
+	
+	if dash_collision:
+		dash_collision.set_deferred("disabled", false)
+	
+	play_sound(DASH_SOUND, -10.0) # Sound Trigger
 	_play_animation("dash")
 	
 	await get_tree().create_timer(dash_duration * 0.8).timeout
 	is_dashing = false
 	can_damage_on_dash = false
+	
+	if dash_collision:
+		dash_collision.set_deferred("disabled", true)
 
 func start_charge_dash(direction: Vector2) -> void:
 	is_charging = true
-	dash_direction = direction.normalized()
+	
+	# Aim setup
+	var target_vec = direction
+	if player:
+		target_vec = global_position.direction_to(player.global_position + Vector2(0, -20))
+	dash_direction = target_vec.normalized()
+	
 	dash_type = "charge"
 	velocity = Vector2.ZERO
 	
 	_play_animation("charge")
 	
 	show_warning_indicator(charge_dash_telegraph)
-	var target_dest = global_position + (direction * dash_distance * 1.5)
+	var target_dest = global_position + (target_vec * dash_distance * 1.5)
 	show_aim_line(target_dest, charge_dash_telegraph)
 	
 	await get_tree().create_timer(charge_dash_telegraph).timeout
@@ -379,11 +469,18 @@ func start_charge_dash(direction: Vector2) -> void:
 	can_damage_on_dash = true
 	trace_timer = 0.0
 	
+	if dash_collision:
+		dash_collision.set_deferred("disabled", false)
+	
+	play_sound(DASH_SOUND, -10.0) # Sound Trigger
 	_play_animation("dash")
 	await get_tree().create_timer(dash_duration * 1.2).timeout
 	
 	is_dashing = false
 	can_damage_on_dash = false
+	
+	if dash_collision:
+		dash_collision.set_deferred("disabled", true)
 
 func start_multi_dash(initial_direction: Vector2) -> void:
 	dashes_remaining = multi_dash_count
@@ -392,7 +489,8 @@ func start_multi_dash(initial_direction: Vector2) -> void:
 	
 	while dashes_remaining > 0:
 		if player:
-			dash_direction = global_position.direction_to(player.global_position).normalized()
+			# TARGETING FIX
+			dash_direction = global_position.direction_to(player.global_position + Vector2(0, -20)).normalized()
 		else:
 			dash_direction = initial_direction.normalized()
 		
@@ -402,12 +500,20 @@ func start_multi_dash(initial_direction: Vector2) -> void:
 		is_dashing = true
 		can_damage_on_dash = true
 		trace_timer = 0.0
+		
+		if dash_collision:
+			dash_collision.set_deferred("disabled", false)
+		
+		play_sound(DASH_SOUND, -10.0) # Sound Trigger
 		_play_animation("dash")
 		
 		await get_tree().create_timer(dash_duration * 0.6).timeout
 		
 		is_dashing = false
 		can_damage_on_dash = false
+		if dash_collision:
+			dash_collision.set_deferred("disabled", true)
+			
 		dashes_remaining -= 1
 		
 		if dashes_remaining > 0:
@@ -433,6 +539,7 @@ func start_attack() -> void:
 	
 	await get_tree().create_timer(attack_anticipation).timeout
 	
+	play_sound(SWING_SOUND, -10.0) # Sound Trigger
 	_play_animation("attack")
 	if animated_sprite:
 		var tween = create_tween()
@@ -479,15 +586,13 @@ func _process_dash(_delta: float) -> void:
 	
 	velocity = dash_direction * current_speed
 	
-	if can_damage_on_dash and hitbox_area:
-		var overlapping_bodies = hitbox_area.get_overlapping_bodies()
-		for body in overlapping_bodies:
-			if body.is_in_group("player"):
-				hit_player_with_dash()
-				break
-	elif can_damage_on_dash and player:
+	# === CHANGED DASH DAMAGE LOGIC ===
+	# Now uses strict manual distance check since we have a dedicated collider visually,
+	# but for logic, explicit distance is safer for a boss dash.
+	if can_damage_on_dash and player:
 		var distance = global_position.distance_to(player.global_position)
-		if distance < 50: 
+		# Use a tight radius for dash impact
+		if distance < 60: 
 			hit_player_with_dash()
 	
 	if trace_timer <= 0:
@@ -514,22 +619,37 @@ func hit_player_with_dash() -> void:
 # --- DAMAGE & DEATH ---
 
 func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
-	if is_dead:
+	# 1. Check for invulnerability flag
+	if is_dead or is_invulnerable:
 		return
 	
+	# 2. Apply damage
 	health -= amount
+	play_sound(GOT_HURT, -5.0) # Sound Trigger
 	print("Boss Health: ", health, "/", max_health)
 	
 	if knockback != Vector2.ZERO:
 		position += knockback * 0.1
 	
-	if animated_sprite:
-		var tween = create_tween()
-		tween.tween_property(animated_sprite, "modulate", Color(1, 0.3, 0.3), 0.1)
-		tween.tween_property(animated_sprite, "modulate", Color.WHITE, 0.1)
-	
 	if health <= 0:
 		die()
+		return
+
+	# 3. Activate Invulnerability
+	is_invulnerable = true
+	
+	# 4. Visual Feedback (Flash Red)
+	if animated_sprite:
+		var tween = create_tween()
+		# Flash Red instantly
+		tween.tween_property(animated_sprite, "modulate", Color(1, 0.3, 0.3), 0.1)
+		# Return to normal white
+		tween.tween_property(animated_sprite, "modulate", Color.WHITE, 0.1)
+		# (Optional) You can loop a transparency flash here if you want more feedback
+		
+	# 5. Wait for the duration, then reset flag
+	await get_tree().create_timer(invulnerability_duration).timeout
+	is_invulnerable = false
 
 func die() -> void:
 	if is_dead:
@@ -537,29 +657,59 @@ func die() -> void:
 		
 	is_dead = true
 	
-	if animated_sprite:
-		var tween = create_tween()
-		tween.tween_property(animated_sprite, "scale", Vector2(1.3, 0.7), 0.15)
-		tween.tween_property(animated_sprite, "scale", Vector2(1.0, 1.0), 0.2)
-	
-	_play_animation("die")
-	
+	# 1. Stop all AI logic
 	is_attacking = false
 	is_dashing = false
 	is_charging = false
 	is_pausing = false
 	velocity = Vector2.ZERO
 	
-	if warning_icon:
-		warning_icon.visible = false
-	if aim_line:
-		aim_line.visible = false
+	# 2. Hide UI
+	if warning_icon: warning_icon.visible = false
+	if aim_line: aim_line.visible = false
 	
+	# 3. Disable Logic & Hitboxes
+	if hitbox_area: hitbox_area.set_deferred("monitoring", false)
+	if dash_collision: dash_collision.set_deferred("disabled", true)
+	
+	# Enable collision so he can hit the floor
+	set_collision_mask_value(1, true) 
+	
+	# --- FALL TO GROUND LOGIC ---
+	print("Boss falling to death...")
+	var fall_timer = 2.0 
+	
+	while not is_on_floor() and fall_timer > 0:
+		velocity.y += 1600.0 * get_process_delta_time() # Apply heavy gravity
+		velocity.x = 0 
+		move_and_slide()
+		fall_timer -= get_process_delta_time()
+		await get_tree().process_frame
+		
+	print("Boss hit ground.")
+	
+	# --- HEIGHT FIX: Pop him up slightly so he isn't buried ---
+	position.y -= 15.0 # Change this number if he's still too low/high
+	
+	# 4. Now disable physics completely
 	set_physics_process(false)
-	if hitbox_area:
-		hitbox_area.monitoring = false
+	set_collision_layer_value(1, false) 
+	set_collision_mask_value(1, false)
+
+	# 5. Play Animation
+	if animated_sprite:
+		var tween = create_tween()
+		tween.tween_property(animated_sprite, "modulate", Color(1, 0.3, 0.3), 0.1)
+		tween.tween_property(animated_sprite, "modulate", Color.WHITE, 0.1)
+		
+		_play_animation("die")
+		
+		# Wait for animation to finish before deleting
+		await animated_sprite.animation_finished
+	else:
+		await get_tree().create_timer(1.0).timeout
 	
-	await get_tree().create_timer(1.0).timeout
+	# 6. Remove boss
 	queue_free()
 
 func _play_animation(anim_name: String) -> void:
@@ -604,3 +754,16 @@ func _spawn_dash_trace() -> void:
 	var tween = create_tween()
 	tween.tween_property(trace, "modulate:a", 0.0, 0.4)
 	tween.tween_callback(trace.queue_free)
+
+# --- AUDIO ---
+func play_sound(stream: AudioStream, volume_db: float = 0.0) -> void:
+	if stream == null: return
+	
+	var sfx_player = AudioStreamPlayer.new()
+	sfx_player.stream = stream
+	sfx_player.volume_db = volume_db
+	add_child(sfx_player)
+	sfx_player.play()
+	
+	await sfx_player.finished
+	sfx_player.queue_free()

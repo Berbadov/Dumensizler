@@ -90,6 +90,14 @@ var attack_cooldown_timer: float = 0.0
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var attack_area: Area2D = $AttackArea2D
 
+const CAN_KURE_1 = preload("uid://dijy7ra5ke0s6")
+const CAN_KURE_2 = preload("uid://b0lhkkfm4apv4")
+const CAN_KURE_3 = preload("uid://cjnm4lgj1g5by")
+const CAN_KURE_4 = preload("uid://db6ikb1g2084j")
+const CAN_KURE_5 = preload("uid://dyaq4pylipgya")
+const CAN_KURE_6 = preload("uid://bmyh7aoi3u8lr")
+@onready var health_icon: Sprite2D = $Camera2D/IGUI/HealthIcon
+
 # =============================================================================
 # ONE-WAY PLATFORM
 # =============================================================================
@@ -102,6 +110,8 @@ const DOUBLE_TAP_TIME: float = 0.25
 func _ready() -> void:
 	add_to_group("player")
 	current_health = max_health
+	
+	_update_health_ui()
 	
 	# Setup attack area
 	if attack_area: 
@@ -321,10 +331,30 @@ func _handle_attack_input() -> void:
 func _start_attack() -> void:
 	is_attacking = true
 	can_attack = false
-	attack_timer = attack_duration
-	attack_cooldown_timer = attack_cooldown
 	
 	play_sound(MELEE_SWING_SOUND)
+	
+	# 1. Play the animation
+	var anim_name = "attack_1"
+	animated_sprite.play(anim_name)
+	
+	# 2. AUTO-CALCULATE DURATION
+	# Get the exact length of the animation in seconds: (Frames / Speed)
+	var anim_frames = animated_sprite.sprite_frames
+	var frame_count = anim_frames.get_frame_count(anim_name)
+	var fps = anim_frames.get_animation_speed(anim_name)
+	
+	# Calculate duration (default to 0.3 if something goes wrong)
+	var real_anim_duration = 0.3
+	if fps > 0:
+		real_anim_duration = frame_count / fps
+	
+	# 3. Set timers to match the animation exactly
+	attack_timer = real_anim_duration
+	
+	# Prevent attacking again until this animation finishes
+	# (Using the calculated duration ensures you can't interrupt yourself)
+	attack_cooldown_timer = real_anim_duration
 	
 	# Setup attack hitbox
 	if attack_area: 
@@ -340,7 +370,7 @@ func _start_attack() -> void:
 			attack_area.scale.x = -1 if animated_sprite.flip_h else 1
 
 	# Play evolved attack animation
-	animated_sprite.play(get_evolved_anim_name("attack"))
+	animated_sprite.play(get_evolved_anim_name("attack_1"))
 
 func _end_attack() -> void:
 	is_attacking = false
@@ -381,6 +411,7 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 
 	# Take damage
 	current_health -= amount
+	_update_health_ui()
 	play_sound(HURT_SOUND)
 	
 	# Apply knockback
@@ -403,6 +434,7 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 func heal(amount: float) -> void:
 	current_health = min(current_health + amount, max_health)
 	print("❤️ Healed: +", amount, " HP")
+	_update_health_ui()
 
 func die() -> void:
 	is_dead = true
@@ -528,3 +560,25 @@ func play_sound(stream: AudioStream, volume_db: float = -10.0) -> void:
 	
 	await sfx_player.finished
 	sfx_player.queue_free()
+
+# =============================================================================
+# UI UPDATES
+# =============================================================================
+func _update_health_ui() -> void:
+	if not health_icon:
+		return
+
+	# Check health ranges and set texture
+	if current_health >= 100:
+		health_icon.texture = CAN_KURE_1
+	elif current_health >= 80:
+		health_icon.texture = CAN_KURE_2
+	elif current_health >= 60:
+		health_icon.texture = CAN_KURE_3
+	elif current_health >= 40:
+		health_icon.texture = CAN_KURE_4
+	elif current_health >= 20:
+		health_icon.texture = CAN_KURE_5
+	else:
+		# Between 0 and 20 (or dead)
+		health_icon.texture = CAN_KURE_6
