@@ -1,0 +1,149 @@
+[gd_scene load_steps=8 format=4 uid="uid://cgov55tn61pdb"]
+
+[ext_resource type="Texture2D" uid="uid://dwp2ffmsyeccu" path="res://Assets/Tiles/Bahce-Tiles-Sheet-Sheet.png" id="1_6xj5e"]
+[ext_resource type="Script" uid="uid://wq8333otas0i" path="res://scripts/platform(s)/moving_platfrom.gd" id="1_10w73"]
+[ext_resource type="Texture2D" uid="uid://c3j0etfuiic6s" path="res://Assets/Tiles/dis-kale-duvari-2.png" id="3_vyb6r"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dx72e"]
+size = Vector2(95, 9)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_n3204"]
+texture = ExtResource("1_6xj5e")
+1:0/0 = 0
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+2:0/0 = 0
+2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -3.7770329, 8, -3.7770329, 8, 8, -8, 8)
+3:0/0 = 0
+3:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -3.7770329, 8, -3.7770329, 8, 8, -8, 8)
+4:0/0 = 0
+4:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -3.7770329, 8, -3.7770329, 8, 8, -8, 8)
+0:1/0 = 0
+0:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+1:1/0 = 0
+1:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+2:1/0 = 0
+2:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+3:1/0 = 0
+3:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -3.7770329, 8, -3.7770329, 8, 8, -8, 8)
+4:1/0 = 0
+4:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:2/0 = 0
+0:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+1:2/0 = 0
+1:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -3.7770329, 8, -3.7770329, 8, 8, -8, 8)
+2:2/0 = 0
+2:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+3:2/0 = 0
+3:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+4:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+0:4/0 = 0
+1:4/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cicef"]
+texture = ExtResource("3_vyb6r")
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+4:1/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+7:2/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+7:3/0 = 0
+2:5/0 = 0
+3:5/0 = 0
+4:5/0 = 0
+5:5/0 = 0
+7:5/0 = 0
+9:5/0 = 0
+11:5/0 = 0
+13:5/0 = 0
+1:6/0 = 0
+2:6/0 = 0
+4:6/0 = 0
+7:6/0 = 0
+9:6/0 = 0
+1:7/0 = 0
+2:7/0 = 0
+9:7/0 = 0
+11:7/0 = 0
+13:7/0 = 0
+2:8/0 = 0
+3:8/0 = 0
+4:8/0 = 0
+9:8/0 = 0
+11:8/0 = 0
+13:8/0 = 0
+5:9/0 = 0
+6:9/0 = 0
+7:9/0 = 0
+1:10/0 = 0
+2:10/0 = 0
+3:10/0 = 0
+5:10/0 = 0
+6:10/0 = 0
+7:10/0 = 0
+9:10/0 = 0
+11:10/0 = 0
+13:10/0 = 0
+1:11/0 = 0
+2:11/0 = 0
+3:11/0 = 0
+9:11/0 = 0
+1:12/0 = 0
+2:12/0 = 0
+3:12/0 = 0
+4:12/0 = 0
+5:12/0 = 0
+6:12/0 = 0
+7:12/0 = 0
+8:12/0 = 0
+9:12/0 = 0
+11:12/0 = 0
+13:12/0 = 0
+1:13/0 = 0
+2:13/0 = 0
+3:13/0 = 0
+9:13/0 = 0
+11:13/0 = 0
+13:13/0 = 0
+1:14/0 = 0
+2:14/0 = 0
+3:14/0 = 0
+5:14/0 = 0
+6:14/0 = 0
+7:14/0 = 0
+1:15/0 = 0
+2:15/0 = 0
+3:15/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_poi4u"]
+physics_layer_0/collision_layer = 1
+sources/0 = SubResource("TileSetAtlasSource_n3204")
+sources/1 = SubResource("TileSetAtlasSource_cicef")
+
+[node name="moving_platfrom" type="CharacterBody2D"]
+script = ExtResource("1_10w73")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0.5, 6.5)
+shape = SubResource("RectangleShape2D_dx72e")
+one_way_collision = true
+
+[node name="TileMap" type="TileMap" parent="."]
+tile_set = SubResource("TileSet_poi4u")
+format = 2
+
+[node name="TileMapLayer" type="TileMapLayer" parent="TileMap"]
+tile_map_data = PackedByteArray("AAABAAAAAQAHAAwAAAAAAAAAAQAHAAwAAAD//wAAAQAGAAwAAAD+/wAAAQAFAAwAAAD9/wAAAQAFAAoAAAACAAAAAQAHAAoAAAA=")
+tile_set = SubResource("TileSet_poi4u")

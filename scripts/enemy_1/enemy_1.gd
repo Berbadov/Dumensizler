@@ -47,6 +47,7 @@ extends CharacterBody2D
 @export var raycast: RayCast2D
 @export var animated_sprite: AnimatedSprite2D
 @export var hitbox_area: Area2D
+@export var detection_area: Area2D
 
 @export_group("Personality")
 @export var idle_pause_chance := 0.3  
@@ -87,6 +88,8 @@ func _ready() -> void:
 		raycast = get_node_or_null("RayCast2D")
 	if not hitbox_area:
 		hitbox_area = get_node_or_null("HitboxArea")
+	if not detection_area:
+		detection_area = get_node_or_null("DetectionCollision")
 	
 	if warning_icon: 
 		warning_icon.visible = false
@@ -334,6 +337,8 @@ func start_multi_dash(initial_direction: Vector2) -> void:
 			await get_tree().create_timer(multi_dash_delay).timeout
 
 # --- ATTACK FUNCTIONS ---
+
+		
 
 func start_attack() -> void:
 	is_attacking = true
