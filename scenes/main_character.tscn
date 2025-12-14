@@ -939,8 +939,8 @@ height = 24.0
 light_mode = 1
 
 [sub_resource type="Gradient" id="Gradient_q6spo"]
-offsets = PackedFloat32Array(0.24731183, 1)
-colors = PackedColorArray(0.47709918, 0.47709882, 0.47709906, 1, 0, 0, 0, 1)
+offsets = PackedFloat32Array(0, 0.5989305)
+colors = PackedColorArray(0.47709918, 0.47709882, 0.47709906, 1, 0.072842635, 0.072842635, 0.072842635, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_fsers"]
 gradient = SubResource("Gradient_q6spo")

@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3 uid="uid://74rwxbxgtmhl"]
+[gd_scene load_steps=7 format=3 uid="uid://74rwxbxgtmhl"]
 
 [ext_resource type="Script" uid="uid://b4qgrjyv5radv" path="res://scripts/MenuScripts/MainMenu_script.gd" id="1_853f1"]
 [ext_resource type="Script" uid="uid://ceavlrls8jegy" path="res://scripts/MenuScripts/MainMenuSettings_Script.gd" id="2_8saeu"]
 [ext_resource type="FontFile" uid="uid://bdctaqm2wgjxw" path="res://Fonts/pixel.ttf" id="2_df05h"]
-[ext_resource type="AudioStream" uid="uid://m7ose7shsawt" path="res://Audio/Music_Files/MainMenuMusic.mp3" id="3_8saeu"]
+[ext_resource type="AudioStream" uid="uid://djfn5lypaopmi" path="res://Audio/Music_Files/MainMenuMusic.mp3" id="3_8saeu"]
+[ext_resource type="Texture2D" uid="uid://dvndo8id3720m" path="res://Graphics/Mainmenu/Settings-Background.png" id="4_8um5k"]
 [ext_resource type="AudioStream" uid="uid://bkl5tln3ewd13" path="res://Audio/SFX_Files/synth.wav" id="4_ghw46"]
 
 [node name="Menu" type="Control"]
@@ -45,7 +46,6 @@ theme_override_fonts/font = ExtResource("2_df05h")
 text = "OYUNCAN CIK"
 
 [node name="SettingsMenu" type="Control" parent="."]
-visible = false
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -141,13 +141,20 @@ offset_bottom = -156.0
 theme_override_fonts/font = ExtResource("2_df05h")
 text = "MUZIK"
 
+[node name="Sprite2D" type="Sprite2D" parent="SettingsMenu"]
+z_index = -2
+position = Vector2(0, -6)
+texture = ExtResource("4_8um5k")
+
 [node name="MainMenuMusic" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("3_8saeu")
+volume_db = -20.312
 bus = &"Music"
 parameters/looping = false
 
 [node name="ButtonClickSound" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("4_ghw46")
+volume_db = -11.375
 bus = &"SFX"
 
 [connection signal="pressed" from="MainButtons/PlayButton" to="." method="_on_play_button_pressed"]
