@@ -12,7 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://bpfbb4d54j8ms" path="res://Scenes/enemy/basic_enemy/basic_enemy.tscn" id="10_s5b24"]
 [ext_resource type="Script" path="res://scripts/FallBorderScript.gd" id="11_sskdo"]
 [ext_resource type="PackedScene" uid="uid://h31rx1eqxujt" path="res://Scenes/enemy/boss1/rascal.tscn" id="13_ee4lj"]
-[ext_resource type="PackedScene" uid="uid://d3rc04x312poh" path="res://Scenes/Items/skill_pick_up.tscn" id="13_n8oda"]
+[ext_resource type="PackedScene" uid="uid://bkbmtdqm2a7vn" path="res://Scenes/Items/pasli_kilic_skill.tscn" id="13_n8oda"]
 
 [sub_resource type="Environment" id="Environment_yffda"]
 background_mode = 3
@@ -736,7 +736,7 @@ size = Vector2(268, 343)
 script = ExtResource("1_041ro")
 
 [node name="Main_Character" parent="." instance=ExtResource("2_nsrm0")]
-position = Vector2(2895, -261)
+position = Vector2(-1704, -228)
 
 [node name="CanvasModulate2" type="CanvasModulate" parent="."]
 color = Color(0, 0, 0, 1)
@@ -817,9 +817,6 @@ rotation = 1.5707964
 shape = SubResource("RectangleShape2D_n8oda")
 disabled = true
 
-[node name="skillPickUp" parent="." instance=ExtResource("13_n8oda")]
-position = Vector2(-1555, -145)
-
 [node name="StaticBody2D" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
@@ -837,6 +834,9 @@ offset_right = 5278.0
 offset_bottom = -105.0
 text = "i want to kill myself
 -hakan"
+
+[node name="skillPickUp" parent="." instance=ExtResource("13_n8oda")]
+position = Vector2(-1607, -142)
 
 [connection signal="area_entered" from="FallBorder" to="FallBorder" method="_on_area_entered"]
 [connection signal="body_entered" from="FallBorder" to="FallBorder" method="_on_body_entered"]
