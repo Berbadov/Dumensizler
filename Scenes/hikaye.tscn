@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3 uid="uid://b8pa6p6deiswf"]
+
+[ext_resource type="Script" uid="uid://cv1f67j2es103" path="res://Scripts/hikaye.gd" id="1_dfbpd"]
+[ext_resource type="Texture2D" uid="uid://c2lnbju08x57t" path="res://Graphics/Mainmenu/Hikaye.png" id="1_ibyqs"]
+[ext_resource type="FontFile" uid="uid://bdctaqm2wgjxw" path="res://Fonts/pixel.ttf" id="2_uscyp"]
+
+[node name="Node2D" type="Node2D"]
+script = ExtResource("1_dfbpd")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0.49993694, -0.99998856)
+scale = Vector2(0.60364586, 0.6111111)
+texture = ExtResource("1_ibyqs")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+
+[node name="Label" type="Label" parent="."]
+offset_left = -236.0
+offset_top = 213.0
+offset_right = 242.0
+offset_bottom = 243.0
+theme_override_fonts/font = ExtResource("2_uscyp")
+text = "DEVAM ETMEK ICIN \"BOSLUK\" TUSUNA BASINIZ"

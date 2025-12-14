@@ -1203,7 +1203,6 @@ script = ExtResource("1_041ro")
 position = Vector2(-1743, -168)
 
 [node name="CanvasModulate2" type="CanvasModulate" parent="."]
-visible = false
 color = Color(0, 0, 0, 1)
 
 [node name="WorldEnvironment2" type="WorldEnvironment" parent="."]
