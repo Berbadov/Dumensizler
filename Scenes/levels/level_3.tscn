@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=4 uid="uid://baeiwamig3oe0"]
+[gd_scene load_steps=30 format=4 uid="uid://baeiwamig3oe0"]
 
 [ext_resource type="Texture2D" uid="uid://dwp2ffmsyeccu" path="res://Assets/Tiles/Bahce-Tiles-Sheet-Sheet.png" id="1_x6hu1"]
 [ext_resource type="Script" uid="uid://e10c2spm2ct" path="res://scripts/level_3.gd" id="1_xrn22"]
@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" uid="uid://cjk2dhbjen5nj" path="res://Scenes/main_character.tscn" id="8_tsnyi"]
 [ext_resource type="PackedScene" uid="uid://bpfbb4d54j8ms" path="res://Scenes/enemy/basic_enemy/basic_enemy.tscn" id="10_8q1ft"]
 [ext_resource type="FontFile" uid="uid://bdctaqm2wgjxw" path="res://Fonts/pixel.ttf" id="12_1qnut"]
+[ext_resource type="PackedScene" uid="uid://ccjwnedko10rw" path="res://Scenes/enemy/copy/enemy_1_notp.tscn" id="13_bfs5l"]
+[ext_resource type="PackedScene" uid="uid://cl5ju3063nlhm" path="res://Scenes/enemy/copy/rascal_copy_notp.tscn" id="14_m35j8"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xrn22"]
 size = Vector2(20, 596.5)
@@ -912,7 +914,7 @@ position = Vector2(1097, -780.5)
 shape = SubResource("RectangleShape2D_863cj")
 
 [node name="Main_Character" parent="." instance=ExtResource("8_tsnyi")]
-position = Vector2(2199, -796)
+position = Vector2(40, -34)
 evolution_level = 4
 
 [node name="Skeletons" type="Node2D" parent="."]
@@ -1017,5 +1019,19 @@ offset_bottom = -67.0
 theme_override_fonts/font = ExtResource("12_1qnut")
 theme_override_font_sizes/font_size = 10
 text = "Dash atmak ICIN SHIFT TUSUNA BAS"
+
+[node name="CharacterBody2D" parent="." instance=ExtResource("13_bfs5l")]
+position = Vector2(2891, -818)
+
+[node name="Rascal" parent="." instance=ExtResource("14_m35j8")]
+position = Vector2(2955, -745)
+
+[node name="Label" type="Label" parent="."]
+offset_left = 2597.0
+offset_top = -1028.0
+offset_right = 2940.0
+offset_bottom = -998.0
+theme_override_fonts/font = ExtResource("12_1qnut")
+text = "OYNADIGINIZ ICIN TESEKKURLER :)"
 
 [connection signal="body_entered" from="MusicTrigger" to="." method="_on_music_trigger_body_entered"]

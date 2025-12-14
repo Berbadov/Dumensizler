@@ -6,7 +6,7 @@ const HURT_SOUND = preload("uid://c836d7a1cg42b")
 const PARRY_SOUND = preload("uid://c8cae6vvkmmfe")
 const SWING_SOUND = preload("uid://c7yngme854kjb")
 
-const LEVEL_3_SCENE = "res://Scenes/levels/level_3.tscn"
+const LEVEL_3_SCENE = "res://Scenes/levels/level_2.tscn"
 
 ## Skill Spawn After Death
 
@@ -600,7 +600,7 @@ func _die() -> void:
 	
 	# Wait 3 seconds then load Level 2
 	await get_tree().create_timer(10.0).timeout
-	get_tree().change_scene_to_file("res://Scenes/levels/level_3.tscn")
+	get_tree().change_scene_to_file("res://Scenes/levels/level_2.tscn")
 
 func _spawn_ball() -> void:
 	if not ball_scene: return

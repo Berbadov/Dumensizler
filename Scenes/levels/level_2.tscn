@@ -808,7 +808,7 @@ tile_set = SubResource("TileSet_l8nyl")
 collision_enabled = false
 
 [node name="Main_Character" parent="." instance=ExtResource("6_rsv82")]
-position = Vector2(1281, -320)
+position = Vector2(18, -30)
 evolution_level = 3
 
 [node name="Node2D" type="Node2D" parent="."]
@@ -839,7 +839,7 @@ position = Vector2(969, -277)
 
 [node name="Boss" parent="." instance=ExtResource("8_dspjw")]
 position = Vector2(2023, -155)
-max_health = 5.0
+max_health = 120.0
 
 [node name="CanvasModulate2" type="CanvasModulate" parent="."]
 color = Color(0, 0, 0, 1)
