@@ -10,7 +10,7 @@ func  _ready() -> void:
 
 func _on_play_button_pressed() -> void:
 	playButtonClickSound()
-	get_tree().change_scene_to_file("res://Scenes/levels/level_1.tscn")
+	get_tree().change_scene_to_file("res://Scenes/hikaye.tscn")
 
 func _on_options_button_pressed() -> void:
 	SettingsUI.visible = true
