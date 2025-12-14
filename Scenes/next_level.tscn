@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3 uid="uid://lhlxwoyekrrk"]
+
+[ext_resource type="Script" uid="uid://xxgrjcuu66w6" path="res://scripts/next_level_area_2d.gd" id="1_1piei"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bgq2k"]
+radius = 62.641838
+
+[node name="Node2D" type="Node2D"]
+scale = Vector2(0.3599999, 0.39999902)
+
+[node name="Area2D" type="Area2D" parent="."]
+script = ExtResource("1_1piei")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("CircleShape2D_bgq2k")

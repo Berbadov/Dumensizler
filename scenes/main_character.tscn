@@ -960,26 +960,23 @@ fill_from = Vector2(0.5263158, 0.5056391)
 radius = 10.5
 height = 52.0
 
-[node name="Main_Character" type="Node2D"]
+[node name="Main_Character" type="CharacterBody2D"]
 z_index = 2
-
-[node name="CharacterBody2D" type="CharacterBody2D" parent="."]
 script = ExtResource("1_e6tc2")
-friction = 2800.0
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" groups=["upgrade"]]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." groups=["upgrade"]]
 sprite_frames = SubResource("SpriteFrames_3q715")
 animation = &"attack_2"
 autoplay = "idle_1"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CapsuleShape2D_uh1y6")
 
-[node name="Camera2D" type="Camera2D" parent="CharacterBody2D"]
+[node name="Camera2D" type="Camera2D" parent="."]
 zoom = Vector2(2.6, 2.6)
 script = ExtResource("5_k0aba")
 
-[node name="IGUI" type="Control" parent="CharacterBody2D/Camera2D"]
+[node name="IGUI" type="Control" parent="Camera2D"]
 process_mode = 3
 z_index = 4
 layout_mode = 3
@@ -995,29 +992,30 @@ offset_bottom = 117.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("6_fsers")
+metadata/_edit_use_anchors_ = true
 
-[node name="HealthIcon" type="Sprite2D" parent="CharacterBody2D/Camera2D/IGUI"]
+[node name="HealthIcon" type="Sprite2D" parent="Camera2D/IGUI"]
 material = SubResource("CanvasItemMaterial_fsers")
 position = Vector2(33, 199.99998)
 scale = Vector2(2, 2)
 
-[node name="PointLight2D2" type="PointLight2D" parent="CharacterBody2D/Camera2D"]
+[node name="PointLight2D2" type="PointLight2D" parent="Camera2D"]
 position = Vector2(-6.500019, -1.5000168)
 scale = Vector2(7.859375, 3.9218748)
 texture = SubResource("GradientTexture2D_fsers")
 
-[node name="Sprite2D" type="Sprite2D" parent="CharacterBody2D/Camera2D"]
+[node name="Sprite2D" type="Sprite2D" parent="Camera2D"]
 z_index = -20
 scale = Vector2(0.3, 0.3)
 texture = ExtResource("11_2o0tg")
 
-[node name="PointLight2D" type="PointLight2D" parent="CharacterBody2D"]
+[node name="PointLight2D" type="PointLight2D" parent="."]
 scale = Vector2(1.8600119, 1.8975922)
 energy = 0.75
 texture = SubResource("GradientTexture2D_q6spo")
 
-[node name="AttackArea2D" type="Area2D" parent="CharacterBody2D"]
+[node name="AttackArea2D" type="Area2D" parent="."]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D/AttackArea2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea2D"]
 rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_2o0tg")

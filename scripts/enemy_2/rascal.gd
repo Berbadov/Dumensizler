@@ -6,13 +6,13 @@ const HURT_SOUND = preload("uid://c836d7a1cg42b")
 const PARRY_SOUND = preload("uid://c8cae6vvkmmfe")
 const SWING_SOUND = preload("uid://c7yngme854kjb")
 
-
+const LEVEL_3_SCENE = "res://Scenes/levels/level_3.tscn"
 
 ## Skill Spawn After Death
 
 @export var ball_scene: PackedScene = preload("res://Scenes/Items/skill_pick_up.tscn")
 
-## Patrolling boss with shield and charge attacks - GODOT 4.5 COMPATIBLE
+## Patrolling boss with shield and charge attacks
 
 @export_group("Stats")
 @export var max_health := 120.0
@@ -589,12 +589,18 @@ func _die() -> void:
 	set_physics_process(false)
 	_hide_charge_warning()
 	_spawn_ball()
+	
+	# Fade out animation
 	if animated_sprite:
 		var tween = create_tween()
 		tween.tween_property(animated_sprite, "modulate:a", 0.0, 1.0)
-		tween.tween_callback(queue_free)
+		await tween.finished
 	else:
-		queue_free()
+		await get_tree().create_timer(1.0).timeout
+	
+	# Wait 3 seconds then load Level 2
+	await get_tree().create_timer(10.0).timeout
+	get_tree().change_scene_to_file("res://Scenes/levels/level_3.tscn")
 
 func _spawn_ball() -> void:
 	if not ball_scene: return

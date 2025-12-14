@@ -73,6 +73,14 @@ const SKILL_POINT_SCENE = preload("res://Scenes/Items/skill_pick_up_2.tscn")
 @export var drop_skill_point_on_death := true
 @export var skill_point_spawn_offset := Vector2(0, -20)  # Spawn above boss
 
+
+# LEVEL TRANSITION
+@export_group("Level Transition")
+@export var LEVEL_2_SCENE:= "res://Scenes/levels/level_2.tscn"
+@export var transition_delay := 10.0  # Seconds to wait before loading next level
+
+
+
 # State variables
 var player: Node2D
 var health: float
@@ -685,7 +693,7 @@ func die() -> void:
 	var fall_timer = 2.0 
 	
 	while not is_on_floor() and fall_timer > 0:
-		velocity.y += 1600.0 * get_process_delta_time() # Apply heavy gravity
+		velocity.y += 1600.0 * get_process_delta_time()
 		velocity.x = 0 
 		move_and_slide()
 		fall_timer -= get_process_delta_time()
@@ -694,13 +702,13 @@ func die() -> void:
 	print("Boss hit ground.")
 	
 	# --- HEIGHT FIX: Pop him up slightly so he isn't buried ---
-	position.y -= 15.0 # Change this number if he's still too low/high
+	position.y -= 15.0
 	
 	# 4. Now disable physics completely
 	set_physics_process(false)
 	set_collision_layer_value(1, false) 
 	set_collision_mask_value(1, false)
-
+	
 	# 5. Play Animation
 	if animated_sprite:
 		var tween = create_tween()
@@ -717,9 +725,11 @@ func die() -> void:
 	# 6. Spawn Skill Point
 	_spawn_skill_point()
 	
-	# 7. Remove boss after short delay
-	await get_tree().create_timer(0.5).timeout
-	queue_free()
+	# 7. Wait 3 seconds then change scene
+	await get_tree().create_timer(10.0).timeout
+	
+	# Load Level 2 (boss will be freed automatically when scene changes)
+	get_tree().change_scene_to_file("res://Scenes/levels/level_3.tscn")
 
 func _spawn_skill_point() -> void:
 	"""Spawn a collectible skill point at death location"""

@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=4 uid="uid://baeiwamig3oe0"]
+[gd_scene load_steps=25 format=4 uid="uid://ds6gxfvb5cut2"]
 
 [ext_resource type="Texture2D" uid="uid://dwp2ffmsyeccu" path="res://Assets/Tiles/Bahce-Tiles-Sheet-Sheet.png" id="1_x6hu1"]
 [ext_resource type="Texture2D" uid="uid://6733rx177mng" path="res://Assets/Tiles/cit-Sheet.png" id="2_863cj"]
@@ -886,6 +886,7 @@ position = Vector2(2563, -869)
 position = Vector2(2898, -867)
 
 [node name="CanvasModulate2" type="CanvasModulate" parent="."]
+visible = false
 color = Color(0, 0, 0, 1)
 
 [node name="WorldEnvironment2" type="WorldEnvironment" parent="."]
@@ -899,6 +900,7 @@ shape = SubResource("RectangleShape2D_863cj")
 
 [node name="Main_Character" parent="." instance=ExtResource("8_tsnyi")]
 position = Vector2(2199, -796)
+evolution_level = 4
 
 [node name="Skeletons" type="Node2D" parent="."]
 

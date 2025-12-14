@@ -1,7 +1,7 @@
 [gd_scene load_steps=25 format=4 uid="uid://d2yn15hhl1cua"]
 
 [ext_resource type="Texture2D" uid="uid://dwp2ffmsyeccu" path="res://Assets/Tiles/Bahce-Tiles-Sheet-Sheet.png" id="1_peptx"]
-[ext_resource type="Script" uid="uid://bkm8ktog8qla3" path="res://Scripts/level_2.gd" id="1_ym5bi"]
+[ext_resource type="Script" path="res://Scripts/level_2.gd" id="1_ym5bi"]
 [ext_resource type="Texture2D" uid="uid://6733rx177mng" path="res://Assets/Tiles/cit-Sheet.png" id="2_rsv82"]
 [ext_resource type="Texture2D" uid="uid://c3j0etfuiic6s" path="res://Assets/Tiles/dis-kale-duvari-2.png" id="3_8j7el"]
 [ext_resource type="Texture2D" uid="uid://db4neamn0ict0" path="res://Assets/Tiles/dis-kale-duvari-tileset.png" id="4_dspjw"]
@@ -808,6 +808,7 @@ collision_enabled = false
 
 [node name="Main_Character" parent="." instance=ExtResource("6_rsv82")]
 position = Vector2(8, -18)
+evolution_level = 3
 
 [node name="Node2D" type="Node2D" parent="."]
 
@@ -835,11 +836,12 @@ position = Vector2(1714, -128)
 [node name="StaticBody2D3" parent="Node2D" instance=ExtResource("7_8j7el")]
 position = Vector2(969, -277)
 
-[node name="CharacterBody2D" parent="." instance=ExtResource("8_dspjw")]
+[node name="Boss" parent="." instance=ExtResource("8_dspjw")]
 position = Vector2(2023, -155)
-max_health = 25.0
+max_health = 5.0
 
 [node name="CanvasModulate2" type="CanvasModulate" parent="."]
+visible = false
 color = Color(0, 0, 0, 1)
 
 [node name="WorldEnvironment2" type="WorldEnvironment" parent="."]

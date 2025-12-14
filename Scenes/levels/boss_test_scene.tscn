@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://w1k2jkcbywt2" path="res://Scenes/one_way_platform.tscn" id="1_3apus"]
 [ext_resource type="PackedScene" uid="uid://cjk2dhbjen5nj" path="res://Scenes/main_character.tscn" id="2_6tlxb"]
-[ext_resource type="PackedScene" uid="uid://h31rx1eqxujt" path="res://Scenes/enemy/boss1/rascal.tscn" id="3_80lg0"]
+[ext_resource type="PackedScene" uid="uid://2bwlvqpy8jlw" path="res://Scenes/final_boss.tscn" id="3_3apus"]
 
 [node name="boss_test_scene" type="Node2D"]
 
@@ -29,9 +29,6 @@ position = Vector2(-285, -7)
 [node name="Main_Character" parent="." instance=ExtResource("2_6tlxb")]
 position = Vector2(-269, -32)
 
-[node name="Rascal" parent="." instance=ExtResource("3_80lg0")]
-position = Vector2(153, -62)
-
 [node name="StaticBody2D" parent="." instance=ExtResource("1_3apus")]
 position = Vector2(-320.00003, -53)
 rotation = 1.559516
@@ -39,3 +36,6 @@ rotation = 1.559516
 [node name="StaticBody2D2" parent="." instance=ExtResource("1_3apus")]
 position = Vector2(217.99997, -54.000008)
 rotation = -1.5616318
+
+[node name="CharacterBody2D" parent="." instance=ExtResource("3_3apus")]
+position = Vector2(74, -62)

@@ -1199,8 +1199,8 @@ fill_from = Vector2(0.52434456, 0.5262172)
 [node name="level_1" type="Node2D"]
 script = ExtResource("1_041ro")
 
-[node name="Main_Character" parent="." instance=ExtResource("2_nsrm0")]
-position = Vector2(-1757, -128)
+[node name="Player" parent="." instance=ExtResource("2_nsrm0")]
+position = Vector2(-1743, -168)
 
 [node name="CanvasModulate2" type="CanvasModulate" parent="."]
 visible = false
@@ -1282,8 +1282,9 @@ position = Vector2(3433, -223)
 rotation = 4.712389
 shape = SubResource("WorldBoundaryShape2D_n8oda")
 
-[node name="Rascal" parent="." instance=ExtResource("13_ee4lj")]
+[node name="Boss" parent="." instance=ExtResource("13_ee4lj")]
 position = Vector2(3344, -173)
+max_health = 5.0
 
 [node name="Label" type="Label" parent="."]
 offset_left = 5128.0
