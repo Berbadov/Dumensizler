@@ -25,7 +25,7 @@ func _ready() -> void:
 func _on_music_trigger_body_entered(body: Node2D) -> void:
 	if boss_music_triggered:
 		return
-	if body.name == "CharacterBody2D":
+	if body.name == "Main_Character":
 		boss_music_triggered = true
 		boss_wall.set_deferred("disabled", false)
 		change_music()

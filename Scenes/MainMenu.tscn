@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://74rwxbxgtmhl"]
+[gd_scene load_steps=8 format=3 uid="uid://74rwxbxgtmhl"]
 
 [ext_resource type="Script" uid="uid://b4qgrjyv5radv" path="res://scripts/MenuScripts/MainMenu_script.gd" id="1_853f1"]
 [ext_resource type="Script" uid="uid://ceavlrls8jegy" path="res://scripts/MenuScripts/MainMenuSettings_Script.gd" id="2_8saeu"]
@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" uid="uid://djfn5lypaopmi" path="res://Audio/Music_Files/MainMenuMusic.mp3" id="3_8saeu"]
 [ext_resource type="Texture2D" uid="uid://dvndo8id3720m" path="res://Graphics/Mainmenu/Settings-Background.png" id="4_8um5k"]
 [ext_resource type="AudioStream" uid="uid://bkl5tln3ewd13" path="res://Audio/SFX_Files/synth.wav" id="4_ghw46"]
+[ext_resource type="Texture2D" uid="uid://cr52ek4dx66fe" path="res://Graphics/Mainmenu/Giris-Ekran.png" id="7_xim88"]
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -157,6 +158,29 @@ parameters/looping = false
 stream = ExtResource("4_ghw46")
 volume_db = -11.375
 bus = &"SFX"
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+z_index = -15
+position = Vector2(599, 329)
+scale = Vector2(0.69, 0.69)
+texture = ExtResource("7_xim88")
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -521.0
+offset_top = 93.0
+offset_right = 521.0
+offset_bottom = 296.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("2_df05h")
+theme_override_font_sizes/font_size = 97
+text = "YUKSELEN RUH"
 
 [connection signal="pressed" from="MainButtons/PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="pressed" from="MainButtons/OptionsButton" to="." method="_on_options_button_pressed"]

@@ -1,4 +1,4 @@
-[gd_scene load_steps=44 format=4 uid="uid://bwrbeymxq7emm"]
+[gd_scene load_steps=45 format=4 uid="uid://bwrbeymxq7emm"]
 
 [ext_resource type="Script" uid="uid://lhr5vkul2xlm" path="res://scripts/Level1Script.gd" id="1_041ro"]
 [ext_resource type="PackedScene" uid="uid://cjk2dhbjen5nj" path="res://Scenes/main_character.tscn" id="2_nsrm0"]
@@ -14,6 +14,7 @@
 [ext_resource type="Script" uid="uid://jhotcsmdtyoa" path="res://scripts/FallBorderScript.gd" id="11_sskdo"]
 [ext_resource type="PackedScene" uid="uid://h31rx1eqxujt" path="res://Scenes/enemy/boss1/rascal.tscn" id="13_ee4lj"]
 [ext_resource type="PackedScene" uid="uid://bkbmtdqm2a7vn" path="res://Scenes/Items/pasli_kilic_skill.tscn" id="13_n8oda"]
+[ext_resource type="FontFile" uid="uid://bdctaqm2wgjxw" path="res://Fonts/pixel.ttf" id="15_bk5qg"]
 
 [sub_resource type="Environment" id="Environment_yffda"]
 background_mode = 3
@@ -1199,9 +1200,6 @@ fill_from = Vector2(0.52434456, 0.5262172)
 [node name="level_1" type="Node2D"]
 script = ExtResource("1_041ro")
 
-[node name="Player" parent="." instance=ExtResource("2_nsrm0")]
-position = Vector2(-1743, -168)
-
 [node name="CanvasModulate2" type="CanvasModulate" parent="."]
 color = Color(0, 0, 0, 1)
 
@@ -1286,10 +1284,10 @@ position = Vector2(3344, -173)
 max_health = 5.0
 
 [node name="Label" type="Label" parent="."]
-offset_left = 5128.0
-offset_top = -154.0
-offset_right = 5278.0
-offset_bottom = -105.0
+offset_left = 4868.0
+offset_top = -382.0
+offset_right = 5018.0
+offset_bottom = -333.0
 text = "i want to kill myself"
 
 [node name="skillPickUp" parent="." instance=ExtResource("13_n8oda")]
@@ -1370,6 +1368,36 @@ position = Vector2(3186, -208.99998)
 scale = Vector2(1.9999969, 2.125)
 energy = 0.56
 texture = SubResource("GradientTexture2D_bk5qg")
+
+[node name="Main_Character" parent="." instance=ExtResource("2_nsrm0")]
+position = Vector2(-1875, -139)
+
+[node name="Label2" type="Label" parent="."]
+offset_left = -1866.0
+offset_top = -199.0
+offset_right = -1625.0
+offset_bottom = -169.0
+theme_override_fonts/font = ExtResource("15_bk5qg")
+theme_override_font_sizes/font_size = 11
+text = "A ve D tuslarI ILE YURU"
+
+[node name="Label4" type="Label" parent="."]
+offset_left = -1613.0
+offset_top = -170.0
+offset_right = -1330.0
+offset_bottom = -146.0
+theme_override_fonts/font = ExtResource("15_bk5qg")
+theme_override_font_sizes/font_size = 7
+text = "ZIPLAMAK ICIN BOSLUK TUSUNU KULLAN"
+
+[node name="Label3" type="Label" parent="."]
+offset_left = -546.0
+offset_top = -202.0
+offset_right = -113.0
+offset_bottom = -172.0
+theme_override_fonts/font = ExtResource("15_bk5qg")
+theme_override_font_sizes/font_size = 8
+text = "ASAGIYA INMEK ICIN 2 KERE S Tusuna BAS"
 
 [connection signal="area_entered" from="FallBorder" to="FallBorder" method="_on_area_entered"]
 [connection signal="body_entered" from="FallBorder" to="FallBorder" method="_on_body_entered"]

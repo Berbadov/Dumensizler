@@ -1,7 +1,7 @@
-[gd_scene load_steps=25 format=4 uid="uid://d2yn15hhl1cua"]
+[gd_scene load_steps=26 format=4 uid="uid://d2yn15hhl1cua"]
 
 [ext_resource type="Texture2D" uid="uid://dwp2ffmsyeccu" path="res://Assets/Tiles/Bahce-Tiles-Sheet-Sheet.png" id="1_peptx"]
-[ext_resource type="Script" path="res://Scripts/level_2.gd" id="1_ym5bi"]
+[ext_resource type="Script" uid="uid://bkm8ktog8qla3" path="res://Scripts/level_2.gd" id="1_ym5bi"]
 [ext_resource type="Texture2D" uid="uid://6733rx177mng" path="res://Assets/Tiles/cit-Sheet.png" id="2_rsv82"]
 [ext_resource type="Texture2D" uid="uid://c3j0etfuiic6s" path="res://Assets/Tiles/dis-kale-duvari-2.png" id="3_8j7el"]
 [ext_resource type="Texture2D" uid="uid://db4neamn0ict0" path="res://Assets/Tiles/dis-kale-duvari-tileset.png" id="4_dspjw"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://cgwkgn0c3wa88" path="res://Scenes/enemy/enemy_1.tscn" id="8_dspjw"]
 [ext_resource type="PackedScene" uid="uid://bpfbb4d54j8ms" path="res://Scenes/enemy/basic_enemy/basic_enemy.tscn" id="9_fh68y"]
 [ext_resource type="Script" uid="uid://jhotcsmdtyoa" path="res://scripts/FallBorderScript.gd" id="11_yuh2w"]
+[ext_resource type="FontFile" uid="uid://bdctaqm2wgjxw" path="res://Fonts/pixel.ttf" id="13_lnq35"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yuh2w"]
 texture = ExtResource("1_peptx")
@@ -807,7 +808,7 @@ tile_set = SubResource("TileSet_l8nyl")
 collision_enabled = false
 
 [node name="Main_Character" parent="." instance=ExtResource("6_rsv82")]
-position = Vector2(8, -18)
+position = Vector2(1281, -320)
 evolution_level = 3
 
 [node name="Node2D" type="Node2D" parent="."]
@@ -841,7 +842,6 @@ position = Vector2(2023, -155)
 max_health = 5.0
 
 [node name="CanvasModulate2" type="CanvasModulate" parent="."]
-visible = false
 color = Color(0, 0, 0, 1)
 
 [node name="WorldEnvironment2" type="WorldEnvironment" parent="."]
@@ -934,6 +934,15 @@ script = ExtResource("11_yuh2w")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FallBorder"]
 shape = SubResource("WorldBoundaryShape2D_fkc1a")
+
+[node name="Label4" type="Label" parent="."]
+offset_left = -29.0
+offset_top = -84.0
+offset_right = 254.0
+offset_bottom = -60.0
+theme_override_fonts/font = ExtResource("13_lnq35")
+theme_override_font_sizes/font_size = 10
+text = "KALKANI KULLANMAK ICIN SAG TIKLA"
 
 [connection signal="body_entered" from="MusicTrigger" to="." method="_on_music_trigger_body_entered"]
 [connection signal="area_entered" from="FallBorder" to="FallBorder" method="_on_area_entered"]

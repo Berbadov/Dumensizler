@@ -22,9 +22,10 @@ func _ready() -> void:
 
 
 func _on_music_trigger_body_entered(body: Node2D) -> void:
+	print(body)
 	if boss_music_triggered:
 		return
-	if body.name == "CharacterBody2D":
+	if body.name == "Main_Character":
 		boss_music_triggered = true
 		change_music()
 		
