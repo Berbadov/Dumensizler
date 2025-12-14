@@ -593,7 +593,7 @@ func _perform_jump() -> void:
 	jump_buffer_timer = 0 
 	coyote_timer = 0      
 	jumps_remaining -= 1
-	play_sound(JUMP_SOUND)
+	play_sound(JUMP_SOUND,-30)
 
 # =============================================================================
 # ONE-WAY PLATFORMS

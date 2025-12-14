@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3 uid="uid://d3rc04x312poh"]
+[gd_scene load_steps=5 format=3 uid="uid://d3rc04x312poh"]
 
 [ext_resource type="Script" uid="uid://dwiyu6gm3f2i4" path="res://Scenes/Items/area_2d_of_Skill_pickup.gd" id="1_ywfhp"]
 [ext_resource type="Texture2D" uid="uid://b1ckt8vpoqpc4" path="res://Assets/items/kalkan-item.png" id="2_ywfhp"]
+[ext_resource type="FontFile" uid="uid://bdctaqm2wgjxw" path="res://Fonts/pixel.ttf" id="3_iodgb"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_4ulsn"]
 radius = 21.213203
@@ -16,12 +17,13 @@ scale = Vector2(1.2312107, 1.2682812)
 texture = ExtResource("2_ywfhp")
 
 [node name="Label" type="Label" parent="."]
-offset_left = -55.0
-offset_top = -56.0
-offset_right = 162.0
-offset_bottom = -33.0
+offset_left = -126.00001
+offset_top = -46.0
+offset_right = 331.0
+offset_bottom = -16.0
 scale = Vector2(0.5628039, 0.68)
-text = "e'ye basarak yeteneği kazan"
+theme_override_fonts/font = ExtResource("3_iodgb")
+text = "E tusuna basarak ikinci yetenegini kazan"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_4ulsn")

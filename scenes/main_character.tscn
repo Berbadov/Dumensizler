@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://cx7ma1664tig2" path="res://scripts/character/mainCharacter.gd" id="1_e6tc2"]
 [ext_resource type="Texture2D" uid="uid://d2fahkdt0n5xu" path="res://Assets/main_character/ruh_attack_stage_2.png" id="2_7eqbn"]
 [ext_resource type="Texture2D" uid="uid://10i3ddt3y8ww" path="res://Assets/main_character/ruh_idle_stage_1.png" id="2_024ki"]
-[ext_resource type="Texture2D" uid="uid://bx3cfybo5mq41" path="res://Assets/main_character/ruh_attack_stage_1.png" id="2_pqtas"]
+[ext_resource type="Texture2D" uid="uid://dvduqhfeu05uj" path="res://Assets/main_character/Ruh-Saldr-Sheet.png" id="2_pqtas"]
 [ext_resource type="Texture2D" uid="uid://bvrl5emyemkxs" path="res://Assets/main_character/ruh_idle_stage_2.png" id="3_esnnb"]
 [ext_resource type="Texture2D" uid="uid://b1taxtqekacr1" path="res://Assets/main_character/ruh_attack_stage_4.png" id="3_olw23"]
 [ext_resource type="Texture2D" uid="uid://brujh7hxwccmu" path="res://Assets/main_character/ruh_idle_stage_3.png" id="4_2o0tg"]
@@ -22,35 +22,35 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_to1id"]
 atlas = ExtResource("2_pqtas")
-region = Rect2(0, 0, 64, 64)
+region = Rect2(0, 0, 70, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rv8ic"]
 atlas = ExtResource("2_pqtas")
-region = Rect2(64, 0, 64, 64)
+region = Rect2(70, 0, 70, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5vfm3"]
 atlas = ExtResource("2_pqtas")
-region = Rect2(128, 0, 64, 64)
+region = Rect2(140, 0, 70, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_apye8"]
 atlas = ExtResource("2_pqtas")
-region = Rect2(192, 0, 64, 64)
+region = Rect2(210, 0, 70, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ayao2"]
 atlas = ExtResource("2_pqtas")
-region = Rect2(256, 0, 64, 64)
+region = Rect2(280, 0, 70, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_yf6a2"]
 atlas = ExtResource("2_pqtas")
-region = Rect2(320, 0, 64, 64)
+region = Rect2(350, 0, 70, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_h5s4d"]
 atlas = ExtResource("2_pqtas")
-region = Rect2(384, 0, 64, 64)
+region = Rect2(420, 0, 70, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8g8dw"]
 atlas = ExtResource("2_pqtas")
-region = Rect2(448, 0, 64, 64)
+region = Rect2(490, 0, 70, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a6plw"]
 atlas = ExtResource("2_7eqbn")
@@ -499,28 +499,28 @@ region = Rect2(448, 0, 64, 64)
 [sub_resource type="SpriteFrames" id="SpriteFrames_3q715"]
 animations = [{
 "frames": [{
-"duration": 1.0,
+"duration": 0.61,
 "texture": SubResource("AtlasTexture_to1id")
 }, {
-"duration": 1.0,
+"duration": 0.71,
 "texture": SubResource("AtlasTexture_rv8ic")
 }, {
-"duration": 1.0,
+"duration": 0.71,
 "texture": SubResource("AtlasTexture_5vfm3")
 }, {
-"duration": 1.0,
+"duration": 0.71,
 "texture": SubResource("AtlasTexture_apye8")
 }, {
-"duration": 1.0,
+"duration": 0.71,
 "texture": SubResource("AtlasTexture_ayao2")
 }, {
-"duration": 1.0,
+"duration": 0.71,
 "texture": SubResource("AtlasTexture_yf6a2")
 }, {
-"duration": 1.0,
+"duration": 0.71,
 "texture": SubResource("AtlasTexture_h5s4d")
 }, {
-"duration": 1.0,
+"duration": 0.71,
 "texture": SubResource("AtlasTexture_8g8dw")
 }],
 "loop": true,
@@ -969,7 +969,7 @@ friction = 2800.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" groups=["upgrade"]]
 sprite_frames = SubResource("SpriteFrames_3q715")
-animation = &"idle_2"
+animation = &"attack_2"
 autoplay = "idle_1"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]

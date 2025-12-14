@@ -3,7 +3,7 @@ const BGMusic_Outside = preload("uid://cb0yrekk5q15n")
 const Boss_Music = preload("uid://xwp7ulr08po7")
 @onready var boss_wall: CollisionShape2D = $BossWall/CollisionShape2D
 
-const TARGET_VOLUME = -20.0
+const TARGET_VOLUME = -30.0
 const FADE_TIME = 1.5
 
 var music_player = AudioStreamPlayer.new()

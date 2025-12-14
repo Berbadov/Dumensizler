@@ -46,11 +46,11 @@ grow_vertical = 2
 theme_override_fonts/font = ExtResource("2_ck24j")
 selected = 2
 item_count = 3
-popup/item_0/text = "Fullscreen"
+popup/item_0/text = "Tam Ekran"
 popup/item_0/id = 0
-popup/item_1/text = "Borderless Fulscreen"
+popup/item_1/text = "Cercevesiz tam ekran"
 popup/item_1/id = 1
-popup/item_2/text = "Windowed"
+popup/item_2/text = "PENCERELI"
 popup/item_2/id = 2
 
 [node name="SettingsCloseButton" type="Button" parent="SettingsMenu"]
