@@ -1,28 +1,27 @@
 [gd_scene load_steps=4 format=3 uid="uid://d3rc04x312poh"]
 
 [ext_resource type="Script" uid="uid://dwiyu6gm3f2i4" path="res://Scenes/Items/area_2d_of_Skill_pickup.gd" id="1_ywfhp"]
-[ext_resource type="Texture2D" uid="uid://bf7unj7yc60mx" path="res://Graphics/Sprites/icon.svg" id="2_iodgb"]
+[ext_resource type="Texture2D" uid="uid://b1ckt8vpoqpc4" path="res://Assets/items/kalkan-item.png" id="2_ywfhp"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_4ulsn"]
 radius = 21.213203
 
-[node name="skillPickUp" type="Node2D"]
-
-[node name="Area2D" type="Area2D" parent="."]
+[node name="skillPickUp" type="Area2D"]
+position = Vector2(0, -38)
 script = ExtResource("1_ywfhp")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
-shape = SubResource("CircleShape2D_4ulsn")
-
 [node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(0, 0.9999999)
-scale = Vector2(0.24609376, 0.17187497)
-texture = ExtResource("2_iodgb")
+position = Vector2(3, -24)
+scale = Vector2(1.2312107, 1.2682812)
+texture = ExtResource("2_ywfhp")
 
 [node name="Label" type="Label" parent="."]
-offset_left = -26.0
-offset_top = -26.0
-offset_right = 191.0
-offset_bottom = -3.0
-scale = Vector2(0.24280332, 0.48000002)
+offset_left = -55.0
+offset_top = -56.0
+offset_right = 162.0
+offset_bottom = -33.0
+scale = Vector2(0.5628039, 0.68)
 text = "e'ye basarak yeteneği kazan"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_4ulsn")

@@ -374,9 +374,44 @@ position = Vector2(969, -277)
 
 [node name="CharacterBody2D" parent="." instance=ExtResource("8_dspjw")]
 position = Vector2(1873.0001, -107.00001)
+max_health = 25.0
+move_speed = 120.0
+dash_speed = 300.0
+invulnerability_duration = 1.0
+decision_cooldown = 0.5
+attack_telegraph_time = 0.8
+keep_distance = 60.0
+aggression = 0.5
+hover_height_high = 120.0
+hover_height_low = 20.0
+detection_range = 400.0
+lose_detection_delay = 2.0
+show_detection_indicator = true
+attack_damage = 15.0
+attack_range = 80.0
+attack_cooldown = 2.0
+attack_duration = 0.6
+dash_distance = 250.0
+dash_cooldown = 3.0
+dash_duration = 0.5
+dash_contact_damage = 20.0
+trace_interval = 0.05
+surprise_dash_enabled = true
+surprise_dash_speed = 400.0
+surprise_dash_chance = 0.2
+charge_dash_enabled = true
+charge_dash_speed = 550.0
+charge_dash_telegraph = 1.5
+charge_dash_chance = 0.2
+multi_dash_enabled = true
+multi_dash_count = 2
+multi_dash_delay = 0.3
+multi_dash_chance = 0.15
+idle_pause_chance = 0.3
+idle_pause_duration = 1.5
+attack_anticipation = 0.3
 
 [node name="CanvasModulate2" type="CanvasModulate" parent="."]
-visible = false
 color = Color(0, 0, 0, 1)
 
 [node name="WorldEnvironment2" type="WorldEnvironment" parent="."]

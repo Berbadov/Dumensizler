@@ -14,9 +14,10 @@ const MELEE_SWING_SOUND = preload("uid://sp8gcwbm7l65")
 # EVOLUTION SYSTEM
 # =============================================================================
 @export_category("Evolution")
-@export var evolution_level: int = 1 # Starts at 1, max 3
+@export var evolution_level: int = 1 # Starts at 1, max 4 (to match animations)
 
 # Ability unlock flags (unlocked as you level up)
+var has_attack_ability: bool = false  # NEW: Level 1 cannot attack
 var has_dash_ability: bool = false
 var has_block_ability: bool = false 
 var has_special_ability: bool = false
@@ -98,6 +99,9 @@ const CAN_KURE_5 = preload("uid://dyaq4pylipgya")
 const CAN_KURE_6 = preload("uid://bmyh7aoi3u8lr")
 @onready var health_icon: Sprite2D = $Camera2D/IGUI/HealthIcon
 
+# Death UI
+@onready var death_ui: Control = null  # Will be created dynamically
+
 # =============================================================================
 # ONE-WAY PLATFORM
 # =============================================================================
@@ -112,6 +116,7 @@ func _ready() -> void:
 	current_health = max_health
 	
 	_update_health_ui()
+	_update_abilities_for_level()
 	
 	# Setup attack area
 	if attack_area: 
@@ -152,82 +157,120 @@ func _physics_process(delta: float) -> void:
 # =============================================================================
 # EVOLUTION & ABILITY UNLOCK
 # =============================================================================
+func _update_abilities_for_level() -> void:
+	"""Update abilities based on current evolution level"""
+	match evolution_level:
+		1:
+			has_attack_ability = false  # Cannot attack at level 1
+			has_block_ability = false
+			has_dash_ability = false
+		2:
+			has_attack_ability = true   # Can attack at level 2+
+			has_block_ability = false
+			has_dash_ability = false
+		3:
+			has_attack_ability = true
+			has_block_ability = true    # Can block at level 3+
+			has_dash_ability = false
+		4:
+			has_attack_ability = true
+			has_block_ability = true
+			has_dash_ability = true     # Can dash at level 4
+	
+	print("🎯 Evolution Level: ", evolution_level)
+	print("   Attack: ", has_attack_ability, " | Block: ", has_block_ability, " | Dash: ", has_dash_ability)
+
 func unlock_ability(ability_name: String) -> void:
 	print("🎯 Unlocking Ability: ", ability_name)
 	
 	# Unlock the specific ability
 	match ability_name.to_lower():
+		"attack":
+			has_attack_ability = true
+			evolution_level = max(evolution_level, 2)
+			print("✅ Attack ability unlocked!")
 		"block":
 			has_block_ability = true
+			evolution_level = max(evolution_level, 3)
 			print("✅ Block ability unlocked!")
 		"dash":
 			has_dash_ability = true
+			evolution_level = max(evolution_level, 4)
 			print("✅ Dash ability unlocked!")
 		"special":
 			has_special_ability = true
 			print("✅ Special ability unlocked!")
 		_:
 			push_warning("Unknown ability: " + ability_name)
-	
-	# Level up visual appearance (Max level 3)
-	if evolution_level < 3:
-		evolution_level += 1
-		print("⭐ Character Evolved to Level: ", evolution_level)
 
 func gain_skill_point() -> void:
 	"""Called by interactable skill nodes - automatically unlocks next ability"""
-	if evolution_level >= 3:
+	if evolution_level >= 4:
 		print("⚠️ Already at max evolution level!")
 		return
 	
 	evolution_level += 1
-	print("⭐ SKILL POINT GAINED! Evolution Level: ", evolution_level)
-	
-	# Unlock abilities based on level progression
-	match evolution_level:
-		2:
-			has_block_ability = true
-			print("✅ NEW ABILITY: Block (Hold Block Button)")
-		3:
-			has_dash_ability = true
-			print("✅ NEW ABILITY: Dash (Press Dash Button)")
+	_update_abilities_for_level()
 	
 	# Optional: Heal player on pickup
 	heal(max_health)
 	print("❤️ Fully Healed!")
 
 func gain_evolution_level() -> void:
-	"""Directly increase evolution level (alternative to unlock_ability)"""
-	if evolution_level < 3:
+	"""Directly increase evolution level"""
+	if evolution_level < 4:
 		evolution_level += 1
-		print("⭐ Evolution Level: ", evolution_level)
+		_update_abilities_for_level()
 
 # =============================================================================
 # ANIMATION SYSTEM
 # =============================================================================
 func get_evolved_anim_name(base_name: String) -> String:
-	"""Find the correct animation based on evolution level"""
+	"""Find the correct animation based on evolution level
+	Available animations:
+	- idle_1, idle_2, idle_3, idle_4
+	- walk_2, walk_3, walk_4 (no walk_1)
+	- jump_2, jump_3 (no jump_1 or jump_4)
+	- attack_2, attack_3, attack_4 (no attack_1)
+	- block_3, block_4 (no block_1 or block_2)
+	"""
 	var target_anim: String = base_name + "_" + str(evolution_level)
 	
-	# Special Case: "run" becomes "walk_2", "walk_3"
-	if base_name == "run":
-		var walk_name: String = "walk_" + str(evolution_level)
-		if animated_sprite.sprite_frames.has_animation(walk_name):
-			return walk_name
-		# Level 1 uses "run" if no "walk_1" exists
-		if evolution_level == 1 and animated_sprite.sprite_frames.has_animation("run"):
-			return "run"
-	
-	# Check if evolved animation exists
+	# Check if target animation exists
 	if animated_sprite.sprite_frames.has_animation(target_anim):
 		return target_anim
 	
-	# Fallback to level 1 version
-	var fallback: String = base_name + "_1"
-	if animated_sprite.sprite_frames.has_animation(fallback):
-		return fallback
+	# Fallback logic for missing animations
+	match base_name:
+		"walk":
+			# walk_2, walk_3, walk_4 available (no walk_1)
+			if evolution_level == 1:
+				return "idle_1"  # Level 1 can't walk, use idle
+			elif evolution_level >= 2:
+				return "walk_" + str(clamp(evolution_level, 2, 4))
+		
+		"jump":
+			# jump_2, jump_3 available (no jump_1 or jump_4)
+			if evolution_level == 1:
+				return "idle_1"  # Fallback for level 1
+			elif evolution_level >= 4:
+				return "jump_3"  # Level 4 uses jump_3
+			else:
+				return "jump_" + str(evolution_level)
+		
+		"attack":
+			# attack_2, attack_3, attack_4 available (no attack_1)
+			if evolution_level >= 2:
+				return "attack_" + str(clamp(evolution_level, 2, 4))
+		
+		"block":
+			# block_3, block_4 available (no block_1 or block_2)
+			if evolution_level >= 3:
+				return "block_" + str(clamp(evolution_level, 3, 4))
 	
-	# Final fallback: return base name
+	# Final fallback: try idle_1 or return base name
+	if animated_sprite.sprite_frames.has_animation("idle_1"):
+		return "idle_1"
 	return base_name
 
 func _update_animation() -> void:
@@ -243,13 +286,20 @@ func _update_animation() -> void:
 	elif input_axis < 0: 
 		animated_sprite.flip_h = true
 	
-	# Block Animation
+	# Block Animation - Hold at last frame
 	if is_blocking:
-		if animated_sprite.sprite_frames.has_animation("block"):
-			animated_sprite.play("block")
-		else:
-			animated_sprite.stop()
+		var block_anim = get_evolved_anim_name("block")
+		if animated_sprite.animation != block_anim:
+			animated_sprite.play(block_anim)
+		# Keep at last frame
+		if animated_sprite.frame >= animated_sprite.sprite_frames.get_frame_count(block_anim) - 1:
+			animated_sprite.pause()
+			animated_sprite.frame = animated_sprite.sprite_frames.get_frame_count(block_anim) - 1
 		return
+	
+	# Resume animation if was paused from blocking
+	if animated_sprite.is_playing() == false:
+		animated_sprite.play()
 	
 	# Dash Animation
 	if is_dashing:
@@ -265,7 +315,7 @@ func _update_animation() -> void:
 	# Ground Animations
 	if input_axis != 0:
 		# Running/Walking
-		animated_sprite.play(get_evolved_anim_name("run"))
+		animated_sprite.play(get_evolved_anim_name("walk"))
 	else:
 		# Idle
 		animated_sprite.play(get_evolved_anim_name("idle"))
@@ -325,7 +375,8 @@ func _process_dash(delta: float) -> void:
 # ATTACK
 # =============================================================================
 func _handle_attack_input() -> void:
-	if Input.is_action_just_pressed("attack") and can_attack:
+	# Check if player can attack (Level 2+)
+	if Input.is_action_just_pressed("attack") and can_attack and has_attack_ability:
 		_start_attack()
 
 func _start_attack() -> void:
@@ -334,26 +385,20 @@ func _start_attack() -> void:
 	
 	play_sound(MELEE_SWING_SOUND)
 	
-	# 1. Play the animation
-	var anim_name = "attack_1"
+	# Get the correct attack animation for current level
+	var anim_name = get_evolved_anim_name("attack")
 	animated_sprite.play(anim_name)
 	
-	# 2. AUTO-CALCULATE DURATION
-	# Get the exact length of the animation in seconds: (Frames / Speed)
+	# AUTO-CALCULATE DURATION
 	var anim_frames = animated_sprite.sprite_frames
 	var frame_count = anim_frames.get_frame_count(anim_name)
 	var fps = anim_frames.get_animation_speed(anim_name)
 	
-	# Calculate duration (default to 0.3 if something goes wrong)
 	var real_anim_duration = 0.3
 	if fps > 0:
 		real_anim_duration = frame_count / fps
 	
-	# 3. Set timers to match the animation exactly
 	attack_timer = real_anim_duration
-	
-	# Prevent attacking again until this animation finishes
-	# (Using the calculated duration ensures you can't interrupt yourself)
 	attack_cooldown_timer = real_anim_duration
 	
 	# Setup attack hitbox
@@ -368,9 +413,6 @@ func _start_attack() -> void:
 			# Horizontal attack
 			attack_area.position.y = 0 
 			attack_area.scale.x = -1 if animated_sprite.flip_h else 1
-
-	# Play evolved attack animation
-	animated_sprite.play(get_evolved_anim_name("attack_1"))
 
 func _end_attack() -> void:
 	is_attacking = false
@@ -449,6 +491,71 @@ func die() -> void:
 	set_collision_mask_value(1, false)
 	
 	print("💀 Player Died")
+	
+	# Show death UI
+	_show_death_screen()
+
+func _show_death_screen() -> void:
+	"""Create and show death UI with restart button"""
+	# Create death UI overlay
+	death_ui = Control.new()
+	death_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	death_ui.z_index = 100
+	
+	# Semi-transparent background
+	var bg = ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0, 0, 0, 0.7)
+	death_ui.add_child(bg)
+	
+	# Center container
+	var center_container = VBoxContainer.new()
+	center_container.set_anchors_preset(Control.PRESET_CENTER)
+	center_container.custom_minimum_size = Vector2(-100, -200)
+	center_container.add_theme_constant_override("separation", 20)
+	death_ui.add_child(center_container)
+	
+	# Death text
+	var death_label = Label.new()
+	death_label.text = "YOU DIED"
+	death_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	death_label.add_theme_font_size_override("font_size", 16)
+	death_label.add_theme_color_override("font_color", Color(0.8, 0.2, 0.2))
+	center_container.add_child(death_label)
+	
+	# Restart button
+	var restart_button = Button.new()
+	restart_button.text = "RESTART"
+	restart_button.custom_minimum_size = Vector2(200, 60)
+	restart_button.add_theme_font_size_override("font_size", 24)
+	restart_button.pressed.connect(_on_restart_pressed)
+	center_container.add_child(restart_button)
+	
+	# Quit button (optional)
+	var quit_button = Button.new()
+	quit_button.text = "QUIT TO MENU"
+	quit_button.custom_minimum_size = Vector2(200, 50)
+	quit_button.add_theme_font_size_override("font_size", 18)
+	quit_button.pressed.connect(_on_quit_pressed)
+	center_container.add_child(quit_button)
+	
+	# Add to scene tree (to camera UI or root)
+	if has_node("Camera2D/IGUI"):
+		get_node("Camera2D/IGUI").add_child(death_ui)
+	else:
+		add_child(death_ui)
+
+func _on_restart_pressed() -> void:
+	"""Restart the current scene"""
+	get_tree().reload_current_scene()
+
+func _on_quit_pressed() -> void:
+	"""Quit to main menu or exit game"""
+	# Option 1: Load main menu scene
+	# get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	
+	# Option 2: Quit game
+	get_tree().quit()
 
 # =============================================================================
 # MOVEMENT

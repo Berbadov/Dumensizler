@@ -31,7 +31,6 @@ position = Vector2(-269, -32)
 
 [node name="Rascal" parent="." instance=ExtResource("3_80lg0")]
 position = Vector2(153, -62)
-shield_attack_range = 50.0
 
 [node name="StaticBody2D" parent="." instance=ExtResource("1_3apus")]
 position = Vector2(-320.00003, -53)

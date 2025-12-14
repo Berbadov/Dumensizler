@@ -75,7 +75,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"attack",
-"speed": 8.0
+"speed": 9.0
 }, {
 "frames": [{
 "duration": 1.11,
@@ -95,7 +95,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"die",
-"speed": 5.0
+"speed": 3.0
 }, {
 "frames": [{
 "duration": 1.21,
@@ -112,7 +112,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"idle",
-"speed": 5.0
+"speed": 6.0
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_oucdq"]
@@ -141,47 +141,13 @@ fill_to = Vector2(1, 1)
 z_index = 3
 scale = Vector2(1.5, 1.5)
 script = ExtResource("1_bnbwa")
-max_health = null
-move_speed = null
-dash_speed = null
-invulnerability_duration = null
-decision_cooldown = null
-attack_telegraph_time = null
-keep_distance = null
-aggression = null
-hover_height_high = null
-hover_height_low = null
-detection_range = null
-lose_detection_delay = null
-show_detection_indicator = null
-attack_damage = null
-attack_range = null
-attack_cooldown = null
-attack_duration = null
-dash_distance = null
-dash_cooldown = null
-dash_duration = null
-dash_contact_damage = null
-trace_interval = null
-surprise_dash_enabled = null
-surprise_dash_speed = null
-surprise_dash_chance = null
-charge_dash_enabled = null
-charge_dash_speed = null
-charge_dash_telegraph = null
-charge_dash_chance = null
-multi_dash_enabled = null
-multi_dash_count = null
-multi_dash_delay = null
-multi_dash_chance = null
-idle_pause_chance = null
-idle_pause_duration = null
-attack_anticipation = null
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 sprite_frames = SubResource("SpriteFrames_4imcg")
 animation = &"die"
-autoplay = "die"
+autoplay = "idle"
+frame = 4
+frame_progress = 1.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CapsuleShape2D_oucdq")

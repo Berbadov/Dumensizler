@@ -6,6 +6,12 @@ const HURT_SOUND = preload("uid://c836d7a1cg42b")
 const PARRY_SOUND = preload("uid://c8cae6vvkmmfe")
 const SWING_SOUND = preload("uid://c7yngme854kjb")
 
+
+
+## Skill Spawn After Death
+
+@export var ball_scene: PackedScene = preload("res://Scenes/Items/skill_pick_up.tscn")
+
 ## Patrolling boss with shield and charge attacks - GODOT 4.5 COMPATIBLE
 
 @export_group("Stats")
@@ -56,7 +62,7 @@ const SWING_SOUND = preload("uid://c7yngme854kjb")
 @export var warning_label: Label
 @export var charge_line: Line2D
 @export_group("Drops")
-@export var ball_scene: PackedScene
+
 
 @export_group("Rage Mode")
 @export var rage_health_threshold := 0.4

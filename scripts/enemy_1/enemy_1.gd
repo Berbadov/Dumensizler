@@ -66,7 +66,12 @@ const SWING_SOUND = preload("uid://dk6oe3bjavpcc")
 @export_group("Personality")
 @export var idle_pause_chance := 0.3  
 @export var idle_pause_duration := 1.5  
-@export var attack_anticipation := 0.3  
+@export var attack_anticipation := 0.3
+
+@export_group("Drops")
+const SKILL_POINT_SCENE = preload("res://Scenes/Items/skill_pick_up_2.tscn")
+@export var drop_skill_point_on_death := true
+@export var skill_point_spawn_offset := Vector2(0, -20)  # Spawn above boss
 
 # State variables
 var player: Node2D
@@ -704,13 +709,40 @@ func die() -> void:
 		
 		_play_animation("die")
 		
-		# Wait for animation to finish before deleting
+		# Wait for animation to finish before spawning skill point
 		await animated_sprite.animation_finished
 	else:
 		await get_tree().create_timer(1.0).timeout
 	
-	# 6. Remove boss
+	# 6. Spawn Skill Point
+	_spawn_skill_point()
+	
+	# 7. Remove boss after short delay
+	await get_tree().create_timer(0.5).timeout
 	queue_free()
+
+func _spawn_skill_point() -> void:
+	"""Spawn a collectible skill point at death location"""
+	if not drop_skill_point_on_death:
+		print("⚠️ Skill point drop disabled")
+		return
+	
+	var skill_point = SKILL_POINT_SCENE.instantiate()
+	
+	# Get parent node (usually the level/world)
+	var parent = get_parent()
+	if not parent:
+		push_error("Boss has no parent node to spawn skill point into!")
+		skill_point.queue_free()
+		return
+	
+	# Position the skill point above where boss died
+	skill_point.global_position = global_position + skill_point_spawn_offset
+	
+	# Add to scene
+	parent.call_deferred("add_child", skill_point)
+	
+	print("✨ Skill point spawned at: ", skill_point.global_position + skill_point_spawn_offset)
 
 func _play_animation(anim_name: String) -> void:
 	if not animated_sprite or not animated_sprite.sprite_frames:
