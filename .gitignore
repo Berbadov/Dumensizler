@@ -1,3 +1,11 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Export/build artifacts
+*.exe
+*.pck
+*.dll
+*.so
+*.dylib
+*.zip
