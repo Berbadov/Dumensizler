@@ -1,3 +1,37 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+/ios/
+/linux/
+/macos/
+/windows/
+/web/
+
+# Godot metadata files (regenerated on import)
+*.uid
+*.tmp
+
+# Temporary files
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+*.swp
+
+# Build outputs
+*.exe
+*.pck
+*.zip
+
+# User-specific files
+export_presets.cfg.user
+
+# Compiled binaries (keep only source)
+/build/
+/dist/
